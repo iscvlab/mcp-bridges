@@ -1,6 +1,6 @@
 ---
 name: illustrator
-description: Vector graphics authoring, artboard layout, typographic hierarchy, color swatches, layer manipulation, and diagram/plate production via Adobe Illustrator MCP (/illustrator). Use when inspecting, creating, styling, or exporting Illustrator (.ai/.eps/.pdf/.svg) files. Do NOT use for 3D Rhino modeling (/rhino) or Figma UI sync (/figma).
+description: Vector graphics authoring, artboard layout, typographic hierarchy, color swatches, layer manipulation, and diagram/plate production via Adobe Illustrator MCP (/illustrator). Use when inspecting, creating, styling, or exporting Illustrator (.ai/.eps/.pdf/.svg) files. Do NOT use for 3D Rhino modeling (/rhino) or Figma UI sync (/figma-use).
 ---
 
 # Adobe Illustrator Master Plate & Vector Design Workflow (`/illustrator`)
@@ -159,12 +159,12 @@ After performing Illustrator operations:
 
 ---
 
-## 5. Composable `/xboost`, `/xsync` & `/xultra` Elastic Cognitive Swarm (Anti-"Multiple-Mouses" Illustrator Gate)
+## 5. Composable `/xboost`, `/xsync` & Anti-"Multiple-Mouses" Illustrator Gate (`/xultra`, `/swarm`, `run_workflow`)
 
-Because Adobe Illustrator's **COM / AppleEvents / ExtendScript engine** is strictly single-threaded (`app.activeDocument`, `app.selection`, and active layer z-order are global singletons), concurrent MCP calls from parallel subagents will corrupt group z-orders or collide on `app.selection`.
+Because Adobe Illustrator's **COM / AppleEvents / ExtendScript engine** is strictly single-threaded (`app.activeDocument`, `app.selection`, and active layer z-order are global singletons), concurrent MCP calls from parallel workers will corrupt group z-orders or collide on `app.selection`.
 
 | Chained Skill | Synergy & Execution Handoff |
 |:---|:---|
 | **`/illustrator` + `/xboost`** | **Falsifiable Vector & Z-Order Loop**: Audit object/text-frame counts (`find_objects`, `list_text_frames`) before and after edits, enforce ascending UUID z-order in `group_objects`, and verify via `preflight_check`. |
 | **`/illustrator` + `/xsync`** | **Slide & Plate Caption Parity**: When presentation metrics or project nomenclature change, chain `/xsync` to inspect `list_text_frames` across all artboards and synchronize stale labels. |
-| **`/illustrator` + `/xultra`** | **Anti-"Multiple-Mouses" COM/ExtendScript Serialization Gate**: Never allow `N > 1` parallel subagents to issue live Illustrator MCP tool calls concurrently. Instead, shard by **Artboard Index / Slide Group** (`Slide 01`..`Slide N`) where parallel subagents compute offline SVG/ExtendScript payloads or coordinate specs on disk (`Pointer-Not-Payload`), and the single Coordinator executes the MCP mutations sequentially per artboard while enforcing the Pre/Post Item Count Invariant (§4.4). |
+| **`/illustrator` + `/xultra` / `/swarm` / `run_workflow`** | **Anti-"Multiple-Mouses" COM/ExtendScript Serialization Gate**: Never allow `N > 1` parallel workers to issue live Illustrator MCP tool calls concurrently. Shard by **Artboard Index / Slide Group** (`Slide 01`..`Slide N`) where parallel offline workers (`run_workflow` or `/swarm` `workspace:"share"`) compute SVG/ExtendScript payloads or coordinate specs on disk (`Pointer-Not-Payload`), and **one designated single-writer board owner** (or coordinator) executes live MCP mutations sequentially per artboard while enforcing the Pre/Post Item Count Invariant (§4.4). |

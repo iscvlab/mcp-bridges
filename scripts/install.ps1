@@ -1,5 +1,5 @@
 # MCP Bridges - Universal Installer (Windows PowerShell)
-# Copies the 7 creative, CAD & spatial MCP bridge skills into host skill roots on this machine.
+# Copies the 8 creative, CAD & spatial MCP bridge skills into host skill roots on this machine.
 
 param(
     [switch]$Antigravity,
@@ -17,7 +17,7 @@ $ScriptDir = Split-Path -Parent $PSScriptRoot
 $SkillsSrc = Join-Path $ScriptDir "skills"
 
 Write-Host "============================================================" -ForegroundColor Cyan
-Write-Host "  * MCP Bridges (7 Skills) - Windows Installer" -ForegroundColor Cyan
+Write-Host "  * MCP Bridges (8 Skills) - Windows Installer" -ForegroundColor Cyan
 Write-Host "============================================================" -ForegroundColor Cyan
 Write-Host "Source: $SkillsSrc"
 
@@ -164,5 +164,5 @@ if (-not [string]::IsNullOrEmpty($Workspace) -and (Test-Path $Workspace)) {
 }
 
 Write-Host "`n============================================================" -ForegroundColor Cyan
-Write-Host "  [OK] Installation Complete! All 7 skills ready to trigger." -ForegroundColor Green
+Write-Host "  [OK] Installation Complete! All 8 skills ready to trigger." -ForegroundColor Green
 Write-Host "============================================================" -ForegroundColor Cyan

@@ -4,8 +4,6 @@ import re
 import sys
 
 sys.dont_write_bytecode = True
-if sys.stdout and hasattr(sys.stdout, "reconfigure"):
-    sys.stdout.reconfigure(encoding="utf-8")
 
 
 def get_layer_from_path(filepath):
@@ -237,6 +235,11 @@ def merge_parameters(run_in, run_out, com_in, com_out):
 
 def generate_markdown(db):
     default_layer_labels = {
+        "AST": "AST: 1_AST_Assets — Site Assets & Materials (Serie 2 LIM)",
+        "SIM": "SIM: 2_SIM_Solvers — Multi-Physics & ROI Solvers (Serie 2)",
+        "OPT": "OPT: 3_OPT_Prototypes — Evolutionary Optimization (Serie 2)",
+        "VIS": "VIS: 4_VIS_Visuals — In-Canvas HUD & Analytics (Serie 2)",
+        "BRG": "BRG: 5_BRG_Reports — OpenBIM IFC, Excel & Reports (Serie 2)",
         "L1": "L1: Attribute & Ingestion Components",
         "L2": "L2: Primary Simulation Components",
         "L3": "L3: Environmental & Comfort Components",
@@ -263,7 +266,9 @@ def generate_markdown(db):
     for layer in sorted_layers:
         for comp_name, data in sorted(db[layer].items()):
             desc = data.get("description", "")
-            summary_desc = desc.split(".")[0] if desc else ""
+            summary_desc = (
+                re.split(r"\.\s+", desc, maxsplit=1)[0] if desc else ""
+            )
             rel_path = data.get("filepath", "")
             lines.append(
                 f"| {layer} | {comp_name} | `{rel_path}` | {summary_desc} |"
@@ -312,6 +317,8 @@ def generate_markdown(db):
 
 
 def main():
+    if sys.stdout and hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     if len(sys.argv) < 3:
         msg = "Usage: python update_log.py <workspace_dir> <filepath>"
         print(msg, file=sys.stderr)
@@ -364,12 +371,12 @@ def main():
         "outputs": outputs,
     }
 
-    with open(db_path, "w", encoding="utf-8") as f:
+    with open(db_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(db, f, indent=2)
 
     md_content = generate_markdown(db)
     md_path = os.path.join(workspace_dir, "components_log.md")
-    with open(md_path, "w", encoding="utf-8") as f:
+    with open(md_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(md_content)
 
     print(f"Successfully updated log for {comp_name} ({layer})")

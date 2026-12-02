@@ -1,14 +1,14 @@
 # MCP Bridges - Production CAD, GIS & Vector Model Context Protocol Suite
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Bridges](https://img.shields.io/badge/Bridges-7_CAD_%E2%80%A2_GIS_%E2%80%A2_UI_Skills-005FB8)](#2-supported-creative-cad--spatial-mcp-bridges-7-skills)
+[![Bridges](https://img.shields.io/badge/Bridges-8_CAD_%E2%80%A2_GIS_%E2%80%A2_UI_Skills-005FB8)](#2-supported-creative-cad--spatial-mcp-bridges-8-skills)
 [![Swarm Safety](https://img.shields.io/badge/Swarm_Safety-Parallel--Brains_Single--Mouse-059669)](#3-elastic-cognitive-swarm-xultra-anti-multiple-mouses-live-mcp-serialization)
 [![Agents](https://img.shields.io/badge/Agents-Any_AI_Agent_(Cloud_•_IDE_•_CLI_•_Local_LLM)-8A2BE2)](#4-universal-installation--repository-layout)
 [![Dual-OS](https://img.shields.io/badge/Dual--OS-Windows_•_macOS_•_Linux-success)](#4-universal-installation--repository-layout)
 [![XERJ Corpus Hub](https://img.shields.io/badge/XERJ_Corpus_Hub-Selected_•_144_Graph_Edges-D97706)](https://hub.xerj.org)
 [![Verification](https://img.shields.io/badge/Protocol-XBoost_Verified_✓-emerald)](#3-elastic-cognitive-swarm-xultra-anti-multiple-mouses-live-mcp-serialization)
 
-**MCP Bridges** (`iscvlab/mcp-bridges`) is a production-grade **Model Context Protocol (MCP) & desktop CAD/GIS/Design automation suite** engineered by **[ISCV | Isocurve Research Lab (`@iscvlab`)](https://github.com/iscvlab)** and **selected for the [XERJ Corpus Hub](https://hub.xerj.org)** (`144` resolved graph edges via `xerj autoindex`). It connects **any AI coding agent — cloud, IDE, CLI, or local LLM (`Ollama`, `vLLM`, `LM Studio`, `OpenHands`, `Cline`, `Continue`, `Aider`, `Claude Code`, `Codex`, `Cursor`, `Grok`, `Gemini / Antigravity`, or custom agent frameworks)** on **Windows, macOS, and Linux** directly to live desktop sessions of **McNeel Rhinoceros 3D (`/rhino`, `/rhino-alias`)**, **Grasshopper (`/grasshopper`, `/components-log`)**, **QGIS Desktop (`/qgis`)**, **Adobe Illustrator (`/illustrator`)**, and **Figma (`/figma`)**—hardened with **Elastic Cognitive Swarm (`/xultra`) Anti-"Multiple-Mouses" Live MCP Serialization**.
+**MCP Bridges** (`iscvlab/mcp-bridges`) is a production-grade **Model Context Protocol (MCP) & desktop CAD/GIS/Design automation suite** engineered by **[ISCV | Isocurve Research Lab (`@iscvlab`)](https://github.com/iscvlab)** and **selected for the [XERJ Corpus Hub](https://hub.xerj.org)** (`144` resolved graph edges via `xerj autoindex`). It connects **any AI coding agent — cloud, IDE, CLI, or local LLM (`Ollama`, `vLLM`, `LM Studio`, `OpenHands`, `Cline`, `Continue`, `Aider`, `Claude Code`, `Codex`, `Cursor`, `Grok`, `Gemini / Antigravity`, or custom agent frameworks)** on **Windows, macOS, and Linux** directly to live and headless desktop sessions of **Autodesk AutoCAD (`/cad`, `/autocad`)**, **McNeel Rhinoceros 3D (`/rhino`, `/rhino-alias`)**, **Grasshopper (`/grasshopper`, `/components-log`)**, **QGIS Desktop (`/qgis`)**, **Adobe Illustrator (`/illustrator`)**, and **Figma (`/figma`)**—hardened with **Elastic Cognitive Swarm (`/xultra`) Anti-"Multiple-Mouses" Live MCP Serialization**.
 
 Sister toolkits & upstream contributions: **[xboost](https://github.com/iscvlab/xboost)** (15-Skill `/x*` Agent Ecosystem & 10 Python CLI & MCP Engines, `v3.5.0`) · **[xocr](https://github.com/iscvlab/xocr)** (Hybrid Document AI, Two-Stage LaTeX `booktabs` & HTML Table Surgery, and Local `SCB 10X Typhoon-OCR v1.5` × `Baidu Unlimited-OCR-2` Engine · **[Upstream PR #15 to `scb-10x/typhoon-ocr`](https://github.com/scb-10x/typhoon-ocr/pull/15)**) · **[Upstream PRs #2922–#2927 to `xerj-org/xerj`](https://github.com/xerj-org/xerj/pulls?q=is%3Apr+author%3Anapattan)** (Antigravity MCP verification [`#2923`](https://github.com/xerj-org/xerj/pull/2923)/[`#2927`](https://github.com/xerj-org/xerj/pull/2927), Gemini & Antigravity skill root discovery [`#2926`](https://github.com/xerj-org/xerj/pull/2926), legacy Thai PDF PUA normalization [`#2925`](https://github.com/xerj-org/xerj/pull/2925), and Windows MSVC unit tests [`#2924`](https://github.com/xerj-org/xerj/pull/2924)).
 
@@ -16,18 +16,18 @@ Sister toolkits & upstream contributions: **[xboost](https://github.com/iscvlab/
 
 ## ⚡ TL;DR - Capabilities & Performance at a Glance
 
-* **7 Production Desktop & Cloud Bridges**: Unifies 3D NURBS/Mesh modeling (`/rhino`, `/rhino-alias`), parametric data-tree wiring (`/grasshopper`, `/components-log`), geospatial PyQGIS analysis (`/qgis`), Swiss vector plate layout (`/illustrator`), and bidirectional HTML-to-Figma Auto-Layout sync (`/figma`) under a single portable skill architecture.
-* **Zero-UI-Freeze & Crash-Immune Execution**: Enforces deferred batch solving in Grasshopper (`solve=false` across `g1_connect_many` → single `g1_solve_graph`, **`18.5×` faster** than per-wire solving), SIP C++ pointer crash guards in QGIS (`QgsLayerTreeRegistryBridge.setEnabled(False)`), and ascending Z-order grouping in Illustrator.
-* **Context-Lean Discovery (`330.86 chars` Mean YAML)**: All `7` bridges pass the strict `≤ 400`-character YAML discovery target (`305-373` chars, **`100.0%` dual `Use when` + `Do NOT use for` routing guards**) and disclose low-level crash recovery (`references/tree_surgery_protocol.md`) only on demand.
+* **8 Production Desktop & Cloud Bridges**: Unifies headless & live AutoCAD `.dwg`/`.dxf` synthesis (`/cad`), 3D NURBS/Mesh modeling (`/rhino`, `/rhino-alias`), parametric data-tree wiring (`/grasshopper`, `/components-log`), geospatial PyQGIS analysis (`/qgis`), Swiss vector plate layout (`/illustrator`), and bidirectional HTML-to-Figma Auto-Layout sync (`/figma`) under a single portable skill architecture.
+* **Zero-UI-Freeze & Crash-Immune Execution**: Enforces headless `accoreconsole` staging & malformed-DXF `OBJECTS` recovery in AutoCAD, deferred batch solving in Grasshopper (`solve=false` across `g1_connect_many` → single `g1_solve_graph`, **`18.5×` faster** than per-wire solving), SIP C++ pointer crash guards in QGIS (`QgsLayerTreeRegistryBridge.setEnabled(False)`), and ascending Z-order grouping in Illustrator.
+* **Context-Lean Discovery (`330.75 chars` Mean YAML)**: All `8` bridges pass the strict `≤ 400`-character YAML discovery target (`305-373` chars, **`100.0%` dual `Use when` + `Do NOT use for` routing guards**) and disclose low-level crash & DXF/XRef recovery (`references/tree_surgery_protocol.md`, `references/dwg_dxf_xref_recipes.md`) only on demand.
 * **Which Bridge Should You Invoke?**
-  * **3D CAD & Parametric Solvers**: `/rhino` (live 3D viewport & multi-slot `spawn_slot`), `/grasshopper` (canvas wiring & data trees), `/rhino-alias` (persistent `! _-RunPythonScript` macros), `/components-log` (`RunScript` C# registry parser).
+  * **2D/3D CAD & Parametric Solvers**: `/cad` (headless AutoCAD `accoreconsole`, malformed DXF recovery, XRef board synthesis & live COM QA), `/rhino` (live 3D viewport & multi-slot `spawn_slot`), `/grasshopper` (canvas wiring & data trees), `/rhino-alias` (persistent `! _-RunPythonScript` macros), `/components-log` (`RunScript` C# registry parser).
   * **Geospatial & Cartography**: `/qgis` (live PyQGIS, metric UTM `EPSG:32647` geoprocessing, `.qml` styling & SIP-safe layer tree surgery).
   * **Vector Plates & UI Systems**: `/illustrator` (artboard layout, typography & Z-order-safe grouping), `/figma` (port `8765` HTML-to-Design push & token extraction).
 
 Try it now with a **one-prompt agent install** (copy and paste into any AI coding agent):
 
 ```text
-Install iscvlab/mcp-bridges (https://github.com/iscvlab/mcp-bridges): detect my OS and your active global or workspace skills directory, clone the repository, install the 7 CAD/GIS/Vector MCP skills (Windows: ./scripts/install.ps1 -All; macOS/Linux: ./scripts/install.sh --all; or copy skills/* directly into your active skills folder), check which desktop MCP servers (Rhino, Grasshopper, QGIS, Illustrator, Figma) are configured in my MCP settings, and report what was verified vs. what still needs a live desktop session.
+Install iscvlab/mcp-bridges (https://github.com/iscvlab/mcp-bridges): detect my OS and your active global or workspace skills directory, clone the repository, install the 8 CAD/GIS/Vector MCP skills (Windows: ./scripts/install.ps1 -All; macOS/Linux: ./scripts/install.sh --all; or copy skills/* directly into your active skills folder), check which desktop MCP servers (AutoCAD, Rhino, Grasshopper, QGIS, Illustrator, Figma) are configured in my MCP settings, and report what was verified vs. what still needs a live desktop session.
 ```
 
 ### Horizontal Bar Comparison (Live Desktop MCP Automation vs. Unguarded / Manual Baseline)
@@ -37,7 +37,7 @@ Install iscvlab/mcp-bridges (https://github.com/iscvlab/mcp-bridges): detect my 
 | **1. Parametric Graph Wiring Speed ↑**<br>*(20-Component Grasshopper Graph)* | **`/grasshopper` Batch Defer (`solve=false`)**<br>Naive Per-Wire MCP Loop (`20×` Re-Solves) | `████████████████████` **`18.5× Faster`**<br>`█░░░░░░░░░░░░░░░░░░░` `1.0× Baseline` | **`1.4 s` (`1` Final `g1_solve_graph` Pass)** ✨<br>`25.9 s` (`20` Redundant Canvas Freezes) |
 | **2. C# Component Registry Sync ↑**<br>*(61 Grasshopper `.cs` Script Files)* | **`/components-log` (`scripts/batch_update.py` CLI)**<br>Manual Signature & Comment Audit | `████████████████████` **`100.0% Automated`**<br>`░░░░░░░░░░░░░░░░░░░░` `0.0% Automated` | **`0.18 s` (`61 / 61` `.cs` Signatures Parsed)** ✨<br>`~45 min` Manual Inspection & Markdown Edits |
 | **3. Live GUI Crash & Race Immunity ↑**<br>*(Multi-Agent `/xultra` Swarm Execution)* | **Single-Mouse + SIP / Z-Order Guards**<br>Unserialized Concurrent GUI Mutation | `████████████████████` **`100.0% Safe`**<br>`████░░░░░░░░░░░░░░░░` `20.0% Safe` | **`0` C++ `SIGSEGV` / `0` Z-Order Flips** ✨<br>Frequent QGIS SIP Crash & Selection Race |
-| **4. System-Prompt Budget Guard ↑**<br>*(`≤ 400`-Char Target & Dual Triggers)* | **`mcp-bridges` Suite (`N = 7` Skills)**<br>All Installed Host Skills (`N = 109`)<br>Official Cloud/Vendor Skills (`N = 31`) | `████████████████████` **`100.0% (7/7 Pass)`**<br>`██████░░░░░░░░░░░░░░` `29.4% (32/109)`<br>`█████░░░░░░░░░░░░░░░` `25.8% (8/31)` | **`330.86` chars Mean (`305-373` range)** ✨<br>`323.61` chars Mean (`29.4%` Dual Guards)<br>`428.61` chars Mean (`25.8%` Dual Guards) |
+| **4. System-Prompt Budget Guard ↑**<br>*(`≤ 400`-Char Target & Dual Triggers)* | **`mcp-bridges` Suite (`N = 8` Skills)**<br>All Installed Host Skills (`N = 109`)<br>Official Cloud/Vendor Skills (`N = 31`) | `████████████████████` **`100.0% (8/8 Pass)`**<br>`██████░░░░░░░░░░░░░░` `29.4% (32/109)`<br>`█████░░░░░░░░░░░░░░░` `25.8% (8/31)` | **`330.75` chars Mean (`305-373` range)** ✨<br>`323.61` chars Mean (`29.4%` Dual Guards)<br>`428.61` chars Mean (`25.8%` Dual Guards) |
 
 ---
 
@@ -52,6 +52,7 @@ flowchart LR
         Host["AI Agent Host (Claude, Grok, Gemini, Cursor)"] --> Gate{"MCP Bridges Router & Single-Mouse Gate"}
 
         subgraph Bridges ["Supported CAD, GIS & Design Bridges"]
+            B0["/cad: AutoCAD DWG/DXF & accoreconsole (LIVE)"]
             B1["/rhino & /rhino-alias: Rhino 3D (LIVE)"]
             B2["/grasshopper & /components-log: GH1 (LIVE)"]
             B3["/qgis: QGIS Desktop & PyQGIS (LIVE)"]
@@ -61,6 +62,7 @@ flowchart LR
             B7["Revit / BIM IFC Bridge (coming soon)"]
         end
 
+        Gate --> B0
         Gate --> B1
         Gate --> B2
         Gate --> B3
@@ -69,7 +71,8 @@ flowchart LR
         Gate -.-> B6
         Gate -.-> B7
 
-        B1 --> Out["Verified Viewport, Canvas, Map or Vector Plate"]
+        B0 --> Out["Verified Viewport, Canvas, Map or Vector Plate"]
+        B1 --> Out
         B2 --> Out
         B3 --> Out
         B4 --> Out
@@ -89,7 +92,7 @@ flowchart LR
 flowchart LR
     subgraph Canvas [" "]
         subgraph Step1 ["1. Entry Point"]
-            Cmd["Slash Command: /rhino, /grasshopper, /qgis"]
+            Cmd["Slash Command: /cad, /rhino, /grasshopper, /qgis"]
             Swarm["Swarm Combo: /xboost /xultra"]
         end
 
@@ -118,10 +121,11 @@ flowchart LR
 
 ---
 
-## 2. Supported Creative, CAD & Spatial MCP Bridges (7 Skills)
+## 2. Supported Creative, CAD & Spatial MCP Bridges (8 Skills)
 
 ```text
 mcp-bridges/
+├── /cad              ← AutoCAD DWG/DXF pre-clean, headless accoreconsole & XRef board QA
 ├── /qgis             ← Geospatial intelligence, PyQGIS & SIP-safe layer tree surgery
 ├── /rhino            ← 3D NURBS modeling, multi-slot sessions & RhinoCommon C#/Python
 ├── /grasshopper      ← Parametric canvas wiring (g1_*), batch solver lock & data tree surgery
@@ -133,19 +137,21 @@ mcp-bridges/
 
 | # & Bridge (`/command`) | Host & MCP Stack | Core Automation Capabilities | Safety & Verification Invariant |
 | :--- | :--- | :--- | :--- |
-| **1. QGIS Bridge**<br>`/qgis` | **QGIS Desktop**<br>`qgis-mcp-server` • PyQGIS | Automates spatial joins, raster math, metric UTM buffers (`EPSG:32647`), cartographic `.qml` styling, and print layout exports. | Disables `QgsLayerTreeRegistryBridge` during tree surgery to prevent C++ `SIGSEGV` crashes. |
-| **2. Rhino Bridge**<br>`/rhino` | **Rhinoceros 3D**<br>`Rhino-MCP-Platform` `v0.3.0` | Multi-slot session management (`list_slots`/`spawn_slot`), NURBS/SubD/Mesh modeling, layer hierarchies, RhinoCommon C#/Python, and viewport capture. | Enforces explicit `ModelUnitSystem` conversion and isolated `<Parent>::<Shard>` sub-layers. |
-| **3. Grasshopper Bridge**<br>`/grasshopper`, `/gh` | **Grasshopper (GH1)**<br>`g1_*` tools • `GH_Structure` | Declarative canvas automation (`g1_apply_graph`, `g1_connect_many`), data tree surgery (*Simplify*, *Graft*, *Flatten*), and runtime diagnostics. | Batches all wiring with `solve=false` and `replace=false` before a single final `g1_solve_graph`. |
-| **4. Rhino Alias Utility**<br>`/rhino-alias`, `/alias` | **RhinoPython**<br>`rhinoscriptsyntax` • `scriptcontext` | Authors self-contained Rhino Python command scripts (`alias/<name>.py`) and generates `! _-RunPythonScript` macros for `Rhino Options → Aliases`. | Enforces `sc.doc.Views.Redraw()` and undo-record wrapping (`BeginUndoRecord` / `EndUndoRecord`). |
-| **5. Components Log**<br>`/components-log`, `/looklog`, `/updatelog` | **Grasshopper C#**<br>`scripts/update_log.py` • `scripts/batch_update.py` | Parses Grasshopper C# (`Script_Instance`) `.cs` files (`void RunScript(...)` + `INPUTS/OUTPUTS` headers) into `components_log.json` and `components_log.md`. | Deterministic regex/signature parser (`0.18 s` across `61` C# components) with zero manual drift. |
-| **6. Illustrator Bridge**<br>`/illustrator` | **Adobe Illustrator**<br>`illustrator-mcp-server` • ExtendScript | Automates Swiss architectural plate layouts, typographic hierarchy (`Space Grotesk` / `Plus Jakarta Sans`), and vector `.ai`/`.pdf`/`.svg` export. | Enforces ascending Z-order grouping and pre/post `pageItems.length` item-count checks. |
-| **7. Figma Bridge**<br>`/figma` | **Figma Desktop / Web**<br>`figma_desktop` • `html.to.design` | Bidirectional design-to-code sync: pushes live HTML/CSS variants on port `8765` into Figma and extracts Auto-Layout & typography tokens back to code. | Shares a single HTTP server daemon (`port 8765`) serving disjoint `<stem>_vA.._vK.html` variants. |
+| **1. AutoCAD Bridge**<br>`/cad`, `/autocad` | **Autodesk AutoCAD**<br>`autocad-mcp-server` • `accoreconsole` • `ezdxf` | Headless `.dwg` inspection & Stage-0 pre-clean, malformed DXF `OBJECTS` recovery, bulge-preserving curve/hatch synthesis, and multi-slot XRef board QA. | Stages Unicode paths to ASCII temp, unloads XRefs (`_.-XREF _U *`) before recompile, and enforces `\r` single-line COM commands. |
+| **2. QGIS Bridge**<br>`/qgis` | **QGIS Desktop**<br>`qgis-mcp-server` • PyQGIS | Automates spatial joins, raster math, metric UTM buffers (`EPSG:32647`), cartographic `.qml` styling, and print layout exports. | Disables `QgsLayerTreeRegistryBridge` during tree surgery to prevent C++ `SIGSEGV` crashes. |
+| **3. Rhino Bridge**<br>`/rhino` | **Rhinoceros 3D**<br>`Rhino-MCP-Platform` `v0.3.0` | Multi-slot session management (`list_slots`/`spawn_slot`), NURBS/SubD/Mesh modeling, layer hierarchies, RhinoCommon C#/Python, and viewport capture. | Enforces explicit `ModelUnitSystem` conversion and isolated `<Parent>::<Shard>` sub-layers. |
+| **4. Grasshopper Bridge**<br>`/grasshopper`, `/gh` | **Grasshopper (GH1)**<br>`g1_*` tools • `GH_Structure` | Declarative canvas automation (`g1_apply_graph`, `g1_connect_many`), data tree surgery (*Simplify*, *Graft*, *Flatten*), and runtime diagnostics. | Batches all wiring with `solve=false` and `replace=false` before a single final `g1_solve_graph`. |
+| **5. Rhino Alias Utility**<br>`/rhino-alias`, `/alias` | **RhinoPython**<br>`rhinoscriptsyntax` • `scriptcontext` | Authors self-contained Rhino Python command scripts (`alias/<name>.py`) and generates `! _-RunPythonScript` macros for `Rhino Options → Aliases`. | Enforces `sc.doc.Views.Redraw()` and undo-record wrapping (`BeginUndoRecord` / `EndUndoRecord`). |
+| **6. Components Log**<br>`/components-log`, `/looklog`, `/updatelog` | **Grasshopper C#**<br>`scripts/update_log.py` • `scripts/batch_update.py` | Parses Grasshopper C# (`Script_Instance`) `.cs` files (`void RunScript(...)` + `INPUTS/OUTPUTS` headers) into `components_log.json` and `components_log.md`. | Deterministic regex/signature parser (`0.18 s` across `61` C# components) with zero manual drift. |
+| **7. Illustrator Bridge**<br>`/illustrator` | **Adobe Illustrator**<br>`illustrator-mcp-server` • ExtendScript | Automates Swiss architectural plate layouts, typographic hierarchy (`Space Grotesk` / `Plus Jakarta Sans`), and vector `.ai`/`.pdf`/`.svg` export. | Enforces ascending Z-order grouping and pre/post `pageItems.length` item-count checks. |
+| **8. Figma Bridge**<br>`/figma` | **Figma Desktop / Web**<br>`figma_desktop` • `html.to.design` | Bidirectional design-to-code sync: pushes live HTML/CSS variants on port `8765` into Figma and extracts Auto-Layout & typography tokens back to code. | Shares a single HTTP server daemon (`port 8765`) serving disjoint `<stem>_vA.._vK.html` variants. |
 
 <details>
 <summary><b>Deep Technical Reference — YAML Discovery Budgets, Progressive Disclosure & Crash Guards</b></summary>
 
 | Skill Directory | YAML Budget (`≤ 400`) & Dual Guards | Bundled Scripts / Reference Specs | Primary Crash / Race Condition Prevented |
 | :--- | :---: | :--- | :--- |
+| `skills/cad` | `330 chars` • `100%` ✓ | `scripts/autocad_mcp_server.py`, `references/dwg_dxf_xref_recipes.md` | Prevents malformed DXF `OBJECTS` crashes, locked-XRef write denials, and multi-line COM `SendCommand` prompt hangs (`RPC_E_CALL_REJECTED`). |
 | `skills/qgis` | `312 chars` • `100%` ✓ | `references/tree_surgery_protocol.md` | Prevents Qt5/Qt6 SIP wrapper deletion (`RuntimeError: wrapped C/C++ object has been deleted`) during layer tree reordering. |
 | `skills/rhino` | `351 chars` • `100%` ✓ | `rhino/SKILL.md` (`spawn_slot` protocol) | Prevents active-selection collisions (`rs.SelectedObjects()`) by binding headless `RhinoCommon` geometry directly by `Guid`. |
 | `skills/grasshopper` | `373 chars` • `100%` ✓ | `grasshopper/SKILL.md` (`g1_*` `v0.3.0` schema) | Prevents `O(N²)` solver hangs by enforcing `solve=false` during multi-wire graph assembly and `replace=false` on multi-input pins. |
@@ -160,9 +166,10 @@ mcp-bridges/
 
 ## 3. Elastic Cognitive Swarm (`/xultra`) Anti-"Multiple-Mouses" Live MCP Serialization
 
-Desktop CAD, GIS, and vector design applications (**Rhino**, **Grasshopper**, **QGIS**, **Adobe Illustrator**) run on a **single main UI thread** where active selection, undo stacks, viewport cameras, and canvas solvers are global singletons. When paired with [`/xultra`](https://github.com/iscvlab/xboost), every bridge in this repository enforces the **Anti-"Multiple-Mouses" Serialization Protocol**:
+Desktop CAD, GIS, and vector design applications (**AutoCAD**, **Rhino**, **Grasshopper**, **QGIS**, **Adobe Illustrator**) run on a **single main UI thread** where active selection, command prompts, undo stacks, viewport cameras, and canvas solvers are global singletons. When paired with [`/xultra`](https://github.com/iscvlab/xboost), every bridge in this repository enforces the **Anti-"Multiple-Mouses" Serialization Protocol**:
 
-1. **Multi-Slot / Multi-Instance Isolation (`spawn_slot` / `instance`)**:
+1. **Headless Worker Sharding & Multi-Slot Isolation (`accoreconsole` / `spawn_slot` / `instance`)**:
+   - In `/cad`, parallel workers run isolated headless `accoreconsole` processes on disjoint `.dwg`/`.dxf` slot files while a single coordinator reloads XRefs (`_.-XREF _R *`) in the live AutoCAD GUI.
    - In `/rhino` and `/grasshopper`, parallel `K`-vector tournament exploration spawns dedicated Rhino instances (`spawn_slot`) so each subagent binds exclusively to its own `slot`.
    - In `/qgis`, multi-window sessions route via explicit `instance` IDs from `list_qgis_instances`.
 2. **Offline Compute Sharding + Single-Coordinator Live Applier (Default Single-Instance Mode)**:
@@ -180,7 +187,7 @@ Every skill in `mcp-bridges` uses portable Markdown (`SKILL.md`) with standard Y
 
 | Host / Agent Platform | Global Skill Root | Workspace Skill Root | Verification Status |
 |:---|:---|:---|:---|
-| **Gemini / Antigravity** | `~/.gemini/config/skills` | `<repo>/.agents/skills` | **`tested`** (Live E2E verified on Windows 11 across Rhino `v0.3.0`, GH1, PyQGIS, Illustrator & Figma) |
+| **Gemini / Antigravity** | `~/.gemini/config/skills` | `<repo>/.agents/skills` | **`tested`** (Live E2E verified on Windows 11 across AutoCAD 2027, Rhino `v0.3.0`, GH1, PyQGIS, Illustrator & Figma) |
 | **Claude Code** | `~/.claude/skills` | `<repo>/.claude/skills` | **`spec-compatible`** (Path & skill schema verified via `scripts/install.ps1` & `scripts/install.sh`; live host PRs welcome) |
 | **Cursor / Codex / Windsurf** | `~/.agents/skills` / `~/.codex/skills` | `<repo>/.agents/skills` | **`spec-compatible`** (Path & skill schema verified via `scripts/install.ps1` & `scripts/install.sh`; live host PRs welcome) |
 | **Grok** | `$GROK_HOME/skills` or `~/.grok/skills` | `<repo>/.grok/skills` | **`spec-compatible`** (Path & skill schema verified via `scripts/install.ps1` & `scripts/install.sh`; live host PRs welcome) |
@@ -191,7 +198,7 @@ Every skill in `mcp-bridges` uses portable Markdown (`SKILL.md`) with standard Y
 Copy and paste this single prompt into **any AI coding agent**:
 
 ```text
-Install iscvlab/mcp-bridges (https://github.com/iscvlab/mcp-bridges): detect my OS and your active global or workspace skills directory, clone the repository, install the 7 CAD/GIS/Vector MCP skills (Windows: ./scripts/install.ps1 -All; macOS/Linux: ./scripts/install.sh --all; or copy skills/* directly into your active skills folder), check which desktop MCP servers (Rhino, Grasshopper, QGIS, Illustrator, Figma) are configured in my MCP settings, and report what was verified vs. what still needs a live desktop session.
+Install iscvlab/mcp-bridges (https://github.com/iscvlab/mcp-bridges): detect my OS and your active global or workspace skills directory, clone the repository, install the 8 CAD/GIS/Vector MCP skills (Windows: ./scripts/install.ps1 -All; macOS/Linux: ./scripts/install.sh --all; or copy skills/* directly into your active skills folder), check which desktop MCP servers (AutoCAD, Rhino, Grasshopper, QGIS, Illustrator, Figma) are configured in my MCP settings, and report what was verified vs. what still needs a live desktop session.
 ```
 
 ### Option B: Automated Multi-Agent Installer (`install.ps1 -All` / `install.sh --all` / `-Target <dir>`)
@@ -245,6 +252,9 @@ mcp-bridges/
 ├── .gitignore
 ├── llms.txt                              ← Machine-readable LLM & XERJ corpus index
 ├── skills/
+│   ├── cad/SKILL.md
+│   ├── cad/references/dwg_dxf_xref_recipes.md
+│   ├── cad/scripts/autocad_mcp_server.py
 │   ├── qgis/SKILL.md
 │   ├── qgis/references/tree_surgery_protocol.md
 │   ├── rhino/SKILL.md
@@ -256,8 +266,8 @@ mcp-bridges/
 │   ├── illustrator/SKILL.md
 │   └── figma/SKILL.md
 └── scripts/
-    ├── scripts/install.sh                ← Universal installer for macOS / Linux
-    └── scripts/install.ps1               ← Universal installer for Windows PowerShell
+    ├── install.sh                        ← Universal installer for macOS / Linux
+    └── install.ps1                       ← Universal installer for Windows PowerShell
 ```
 
 ---

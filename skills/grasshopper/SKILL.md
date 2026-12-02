@@ -85,15 +85,15 @@ Because `g1_place_component`, `g1_place_slider`, `g1_connect`, `g1_connect_many`
 
 ---
 
-## 4. Composable `/xboost`, `/components-log` & `/xultra` Elastic Cognitive Swarm (Anti-"Multiple-Mouses" Canvas Gate)
+## 4. Composable `/xboost`, `/components-log` & Anti-"Multiple-Mouses" Canvas Gate (`/xultra`, `/swarm`, `run_workflow`)
 
-Because the Grasshopper canvas and `GH_Document` solver run on **Rhino's single UI thread**, concurrent `g1_*` calls from parallel subagents against the same Rhino slot will interleave wires, trigger mid-wire solver race conditions, or overwrite existing input wires when `replace=true`.
+Because the Grasshopper canvas and `GH_Document` solver run on **Rhino's single UI thread**, concurrent `g1_*` calls from parallel workers against the same Rhino slot will interleave wires, trigger mid-wire solver race conditions, or overwrite existing input wires when `replace=true`.
 
 | Chained Skill | Synergy & Execution Handoff |
 |:---|:---|
 | **`/grasshopper` + `/xboost`** | **Falsifiable Data-Tree & Solver Loop**: Formulate a hypothesis on branch counts/paths (`{A;B}(N)`) before wiring, execute via `solve=false` → `g1_solve_graph`, and verify zero `Warning`/`Error` runtime messages on the canvas. |
 | **`/grasshopper` + `/components-log`** | **C# Node Registry Sync**: Whenever authoring or updating custom `.cs` Grasshopper script components, run `/updatelog` (`/components-log`) to keep `components_log.json` and `components_log.md` synchronized. |
-| **`/grasshopper` + `/xultra`** | **Anti-"Multiple-Mouses" Canvas Serialization Gate**: Never allow `N > 1` parallel subagents to call `g1_place_*`, `g1_connect*`, `g1_apply_graph`, or `g1_solve_graph` on the same Rhino `slot` simultaneously. Use one of two safe patterns:<br>1. **Offline C# / JSON Subgraph Sharding + Single Canvas Applier (Default)**: Parallel Builders generate self-contained `.cs` script components or declarative `g1_apply_graph` JSON payloads (`sliders`, `components`, `wires`) in isolated workspace files (`Pointer-Not-Payload`); the single Coordinator validates and applies them sequentially via `g1_apply_graph(replace=false, solve=false)` → single `g1_solve_graph`.<br>2. **Isolated Multi-Slot Tournament (`spawn_slot`)**: For `K`-vector parametric exploration, spawn dedicated Rhino instances (`slot_A`, `slot_B`) so each subagent binds exclusively to its own `slot`. |
+| **`/grasshopper` + `/xultra` / `/swarm` / `run_workflow`** | **Anti-"Multiple-Mouses" Canvas Serialization Gate**: Never allow `N > 1` parallel workers to call `g1_place_*`, `g1_connect*`, `g1_apply_graph`, or `g1_solve_graph` on the same Rhino `slot` simultaneously. Use one of two safe patterns:<br>1. **Offline C# / JSON Subgraph Sharding + Single Canvas Owner (Default)**: Parallel offline workers (`run_workflow` or `/swarm` `workspace:"share"`) generate self-contained `.cs` script components or declarative `g1_apply_graph` JSON payloads (`sliders`, `components`, `wires`) in isolated workspace files (`Pointer-Not-Payload`); **one designated single-writer canvas owner** validates and applies them sequentially via `g1_apply_graph(replace=false, solve=false)` → single `g1_solve_graph`.<br>2. **Isolated Multi-Slot Tournament (`spawn_slot`)**: For `K`-vector parametric exploration, spawn dedicated Rhino instances (`slot_A`, `slot_B`) so each worker binds exclusively to its own `slot`. |
 
 ---
 

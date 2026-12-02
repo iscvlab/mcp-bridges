@@ -124,19 +124,19 @@ Use this mode to align Rhino geometry with metric GIS layers:
 
 ---
 
-## 3. Composable `/xboost` & `/xultra` Elastic Cognitive Swarm (Anti-"Multiple-Mouses" Protocol)
+## 3. Multi-Agent Concurrency & Anti-"Multiple-Mouses" Protocol (`/xultra`, `/swarm` & `run_workflow`)
 
-When `/rhino` is chained with `/xboost` and `/xultra` (`/rhino /xboost /xultra`), parallel subagents **MUST NEVER** fight over the same active selection, command bar, or camera viewport. Enforce this **2-Pillar Anti-"Multiple-Mouses" Execution Protocol**:
+When `/rhino` runs under `/xultra`, `/swarm`, or `run_workflow`, parallel workers **MUST NEVER** fight over the same active selection, command bar, or camera viewport. Offline `rhino3dm` builds and standalone scripts fan out safely via `run_workflow` or `/swarm` `workspace:"share"`; live Rhino sessions enforce this **2-Pillar Anti-"Multiple-Mouses" Protocol**:
 
 1. **Pillar 1 — Multi-Slot Process Isolation (`spawn_slot` → `slot` → `close_slot`) for `K`-Vector Tournaments**:
    - When running an **Archetype 1 (`K`-Vector Tournament)** where competing builders test destructive booleans, heavy mesh operations, or full-model alternatives:
-     * Each parallel Builder calls `spawn_slot(version="8")` (or receives a pre-spawned `slot_k` ID from the main thread) and passes `slot=slot_k` on **every** MCP tool call (`open_doc`, `run_python`, `run_csharp`, `save_doc`).
+     * Each parallel Builder calls `spawn_slot(version="8")` (or receives a pre-spawned `slot_k` ID from the coordinator) and passes `slot=slot_k` on **every** MCP tool call (`open_doc`, `run_python`, `run_csharp`, `save_doc`).
      * Each Builder saves its output via `save_doc(path="<candidate_vK>.3dm", slot=slot_k)` and closes its temporary instance via `close_slot(slot=slot_k)`.
-2. **Pillar 2 — Same-Slot Disjoint Sub-Layer Partitioning & Zero-Selection Headless Scripting**:
-   - When `N` or `K` parallel Builders operate against a **single shared Rhino document (`slot`)**:
+2. **Pillar 2 — Same-Slot Single-Writer Lock & Disjoint Sub-Layer Partitioning**:
+   - When parallel workers operate against a **single shared Rhino document (`slot`)**, assign **one single-writer board owner** (in `/swarm`) or Wave 2 applier for all live MCP writes and viewport captures:
      * **Strictly Forbidden in Wave 1 Parallel Threads**: Never call `set_selection`, `get_selection`, `run_command`, `set_camera`, `zoom_to_layer`, `zoom_to_object`, or `get_viewport_image` concurrently.
-     * **Headless Object-Table Writes Only**: Wave 1 subagents write standalone Python/C# scripts (or execute `run_python`/`run_csharp` sequentially) that query inputs by explicit layer/GUID (`__rhino_doc__.Objects.FindByLayer(...)`) and write outputs exclusively to **disjoint sub-layers** (`02_LANDSCAPE_DESIGN::Candidate_vA`, `::Candidate_vB`, or `<ParentLayer>::<Shard_ID>`) via `ObjectAttributes.LayerIndex` + `__rhino_doc__.Objects.Add*(geom, attr)`.
-     * **Serialized Wave 2 Blind Critic (`Maker ≠ Checker`)**: A single Critic subagent runs after Wave 1 finishes—calling `get_context` + `list_objects` to verify solid/manifold invariants (`brep.IsSolid`, zero `NaN`/`Inf` coordinates), isolating each candidate layer sequentially to capture `get_viewport_image(view="perspective", displayMode="Arctic", boxMin=..., boxMax=...)`, and promoting the winning geometry.
+     * **Headless Object-Table Writes Only**: Wave 1 workers author standalone Python/C# scripts (or execute `run_python`/`run_csharp` sequentially through the single owner) that query inputs by explicit layer/GUID (`__rhino_doc__.Objects.FindByLayer(...)`) and write outputs exclusively to **disjoint sub-layers** (`02_LANDSCAPE_DESIGN::Candidate_vA`, `::Candidate_vB`, or `<ParentLayer>::<Shard_ID>`) via `ObjectAttributes.LayerIndex` + `__rhino_doc__.Objects.Add*(geom, attr)`.
+     * **Serialized Wave 2 Blind Critic (`Maker ≠ Checker`)**: A single Critic (`@verifier` in `/swarm`) runs after Wave 1 finishes—calling `get_context` + `list_objects` to verify solid/manifold invariants (`brep.IsSolid`, zero `NaN`/`Inf` coordinates), isolating each candidate layer sequentially to capture `get_viewport_image(view="perspective", displayMode="Arctic", boxMin=..., boxMax=...)`, and promoting the winning geometry.
 
 ---
 

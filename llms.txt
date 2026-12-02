@@ -1,11 +1,11 @@
 # MCP Bridges (iscvlab/mcp-bridges)
 
-> Production CAD, GIS, and vector design Model Context Protocol (MCP) skill suite for **any AI coding agent — cloud, IDE, CLI, or local LLM (`Ollama`, `vLLM`, `LM Studio`, `OpenHands`, `Cline`, `Continue`, `Aider`, `Claude Code`, `Codex`, `Cursor`, `Grok`, `Gemini / Antigravity`, or custom agent frameworks)** on **Windows, macOS, and Linux** across Rhinoceros 3D, Grasshopper (GH1), QGIS Desktop (PyQGIS), Adobe Illustrator, and Figma, hardened with `/xultra` Single-Mouse GUI serialization. Selected for the XERJ Corpus Hub (`hub.xerj.org`, `144` resolved `xerj autoindex` graph edges; upstream contributions in `xerj-org/xerj` PRs `#2922`–`#2927`).
+> Production CAD, GIS, and vector design Model Context Protocol (MCP) skill suite for **any AI coding agent — cloud, IDE, CLI, or local LLM (`Ollama`, `vLLM`, `LM Studio`, `OpenHands`, `Cline`, `Continue`, `Aider`, `Claude Code`, `Codex`, `Cursor`, `Grok`, `Gemini / Antigravity`, or custom agent frameworks)** on **Windows, macOS, and Linux** across Autodesk AutoCAD, Rhinoceros 3D, Grasshopper (GH1), QGIS Desktop (PyQGIS), Adobe Illustrator, and Figma, hardened with `/xultra` Single-Mouse GUI serialization. Selected for the XERJ Corpus Hub (`hub.xerj.org`, `144` resolved `xerj autoindex` graph edges; upstream contributions in `xerj-org/xerj` PRs `#2922`–`#2927`).
 
 ## One-Prompt Universal Agent Install
 
 ```text
-Install iscvlab/mcp-bridges (https://github.com/iscvlab/mcp-bridges): detect my OS and your active global or workspace skills directory, clone the repository, install the 7 CAD/GIS/Vector MCP skills (Windows: ./scripts/install.ps1 -All; macOS/Linux: ./scripts/install.sh --all; or copy skills/* directly into your active skills folder), check which desktop MCP servers (Rhino, Grasshopper, QGIS, Illustrator, Figma) are configured in my MCP settings, and report what was verified vs. what still needs a live desktop session.
+Install iscvlab/mcp-bridges (https://github.com/iscvlab/mcp-bridges): detect my OS and your active global or workspace skills directory, clone the repository, install the 8 CAD/GIS/Vector MCP skills (Windows: ./scripts/install.ps1 -All; macOS/Linux: ./scripts/install.sh --all; or copy skills/* directly into your active skills folder), check which desktop MCP servers (AutoCAD, Rhino, Grasshopper, QGIS, Illustrator, Figma) are configured in my MCP settings, and report what was verified vs. what still needs a live desktop session.
 ```
 
 ## Quickstart & Universal Install
@@ -16,8 +16,12 @@ Install iscvlab/mcp-bridges (https://github.com/iscvlab/mcp-bridges): detect my 
 
 ## Skills & Reference Documentation
 
+- [skills/cad/SKILL.md](skills/cad/SKILL.md): Hybrid AutoCAD `.dwg`/`.dxf` MCP automation across headless `accoreconsole`, malformed DXF `OBJECTS` recovery, bulge-preserving curve/hatch synthesis, and multi-slot XRef board QA.
+- [skills/cad/references/dwg_dxf_xref_recipes.md](skills/cad/references/dwg_dxf_xref_recipes.md): Reusable Python (`ezdxf`) and AutoLISP (`accoreconsole`) recipes for Stage-0 cleaning, malformed DXF recovery, `tahoma.ttf` multilingual styling, and XRef assembly.
+- [skills/cad/scripts/autocad_mcp_server.py](skills/cad/scripts/autocad_mcp_server.py): Dual-OS headless `accoreconsole` + live Windows COM JSON-RPC MCP server (`acad_status`, `acad_inspect_dwg`, `acad_stage0_clean`, `acad_run_script`, `acad_live_open`, `acad_live_command`, `acad_live_save_dxf`).
 - [skills/qgis/SKILL.md](skills/qgis/SKILL.md): Geospatial PyQGIS automation, metric UTM `EPSG:32647` geoprocessing, `.qml` cartography, and print layout export.
 - [skills/qgis/references/tree_surgery_protocol.md](skills/qgis/references/tree_surgery_protocol.md): SIP C++ pointer crash prevention (`QgsLayerTreeRegistryBridge.setEnabled(False)`) during layer tree reordering.
+- [skills/qgis/references/workflow_modes_and_qa.md](skills/qgis/references/workflow_modes_and_qa.md): Detailed Mode B/C/G geoprocessing, `.qml` cartography, stepped axonometric KDE contours, and Lean 1-Line QA Probe recipes.
 - [skills/rhino/SKILL.md](skills/rhino/SKILL.md): 3D NURBS/SubD/Mesh modeling, `spawn_slot` multi-instance isolation, and RhinoCommon C#/Python execution (`Rhino-MCP-Platform` `v0.3.0`).
 - [skills/grasshopper/SKILL.md](skills/grasshopper/SKILL.md): Parametric `g1_*` canvas wiring, deferred batch solving (`solve=false` -> `g1_solve_graph`, `18.5x` faster), and data tree surgery.
 - [skills/rhino-alias/SKILL.md](skills/rhino-alias/SKILL.md): Persistent RhinoPython command alias authoring and Dual-OS `! _-RunPythonScript` macro generation.

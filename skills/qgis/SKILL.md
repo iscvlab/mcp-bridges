@@ -35,10 +35,10 @@ Before executing any QGIS operation, perform the following verification steps:
 2. **Verify QGIS Desktop & MCP Plugin Server**:
    - Launching QGIS: On macOS, use `open -a QGIS-LTR` or open from `/Applications/QGIS-LTR.app`. On Windows, open via Start Menu or desktop shortcut.
    - Ensure QGIS Desktop (3.28 LTS or newer) is open on the intended active `.qgz` project file (avoid opening archived backup copies).
-   - Confirm the **QGIS MCP Plugin** server is started and listening (default port `9876`).
+   - Confirm the **QGIS MCP Plugin** server is started and listening (default port `9876`, or the active port configured in `QGIS_MCP_INSTANCES`).
    - Call `list_qgis_instances`, then `ping` / `diagnose` / `get_qgis_info`. If several QGIS windows exist, pass `instance` so writes hit the intended one.
    - If unreachable, prompt the user:
-     > *"Please ensure QGIS Desktop is open and click **'Start Server'** in the QGIS MCP Plugin toolbar (listening on `localhost:9876`)."*
+     > *"Please ensure QGIS Desktop is open and click **'Start Server'** in the QGIS MCP Plugin toolbar (default port `9876`, or the active port configured in `QGIS_MCP_INSTANCES`)."*
    - If the last PyQGIS call SIGSEGV'd: stop immediately. Do not retry a sibling API. Ask the user to relaunch QGIS and click **Start Server**.
 3. **Check Project Context & Active CRS**:
    - Query project details using `get_project_info` and `get_layer_crs`.
@@ -81,35 +81,15 @@ Before executing any operation, identify your **Task Archetype** below. Execute 
 ---
 
 ### Mode B: Geoprocessing Automation & Spatial Modeling
-1. **Vector Geoprocessing**:
-   - Execute native algorithms via `execute_processing` (e.g., `native:buffer`, `native:clip`, `native:dissolve`, `native:intersection`).
-   - Execute spatial joins via `spatial_join` or multi-feature updates.
-   - Discover available algorithm IDs and parameter schemas via `list_processing_algorithms` and `get_algorithm_help`.
-2. **Raster Surface Analysis & Map Algebra**:
-   - Execute map algebra using `raster_calculator` (e.g., NDVI, NDBI, slope, hillshade, heat island LST calculations).
-   - Extract zonal summaries (mean, min, max, stdDev) across polygons using `zonal_statistics`.
-   - Sample point values across raster grids using `sample_raster_values`.
-3. **Attribute Calculations**:
-   - Compute new fields or update existing columns using `field_calculator` or `add_field` / `evaluate_expression`.
+> **Full Mode B/C/G Recipes & QA Probe Disclosed**: Load [`references/workflow_modes_and_qa.md`](references/workflow_modes_and_qa.md) for detailed Processing, Symbology, Layer Tree, Axonometric KDE, and Lean QA commands.
+- **Vector**: `execute_processing` (`native:buffer`, `native:clip`, `native:dissolve`, `native:intersection`), `spatial_join`, `list_processing_algorithms`, `get_algorithm_help`.
+- **Raster & Attributes**: `raster_calculator`, `zonal_statistics`, `sample_raster_values`, `field_calculator`, `add_field`, `evaluate_expression`.
 
 ---
 
 ### Mode C: Vector/Raster Styling, Selections & Cartography
-1. **Feature Selection & Queries**:
-   - Select features by attribute or spatial expression using `select_features` (e.g., `"area" > 10000` or `"category" = 'Park'`).
-   - Read active selection via `get_selection` and clear when finished using `clear_selection`.
-2. **Styling & Symbology** (layer must already be in the layer tree; see §4):
-   - Preferred: `save_style_qml` from a known-good sibling, or write a `.qml` on disk, then `apply_style_qml`.
-   - `set_layer_style` is allowed only for `single` or `graduated` on an already-tree layer. Categorized styles: `.qml` + `apply_style_qml` only (do not build categories in `execute_code`).
-   - Opacity / rename / scale-visibility: `set_layer_property` (do not rebuild the renderer to change alpha).
-   - Configure raster rendering using `set_raster_style`.
-   - Configure dynamic vector labeling using `set_layer_labeling`.
-3. **Layer Tree & Map Themes**:
-   - Add layers with `add_vector_layer` / `add_raster_layer` / `create_memory_layer` (default C++ renderer).
-   - **Group-First Protocol for Dual (Labeled / No-Label) Layers**: `create_layer_group` first (e.g., `"Administrative Boundaries"`). `duplicate_layer` for the labeled copy. Unlabeled `visible=true`; labeled `visible=false`. Do not `group.clone()` or build groups in `execute_code`.
-   - Same-parent draw order: `set_layer_order`. Cross-group moves: §4.2 tree-move protocol only. Do not call `move_layer_to_group` — it clones a node and can empty the project.
-   - Style only after the layer is in its final group. Visibility and themes: `set_layer_visibility`, `add_map_theme`, `apply_map_theme`.
-   - Non-destructive multi-tool reads/styles: `batch_commands`. Never batch `execute_code`, `remove_layer`, `delete_features`, `set_setting`, or `reload_plugin`.
+- **Selections & Symbology**: `select_features` / `get_selection` / `clear_selection`; prefer `.qml` + `apply_style_qml` (never construct categorized renderers in `execute_code`), `set_layer_property` for opacity/rename/scale, `set_raster_style`, `set_layer_labeling`.
+- **Group-First Tree & Map Themes**: `create_layer_group` first → `add_*_layer` / `duplicate_layer` (unlabeled `visible=true`, labeled `visible=false`) → style only in final group. Same-parent order: `set_layer_order`; cross-group moves: [`references/tree_surgery_protocol.md`](references/tree_surgery_protocol.md) ONLY (never `move_layer_to_group` or `group.clone()`). Batch read-only/style tools via `batch_commands` (never batch destructive or `execute_code` calls). Full recipe in [`references/workflow_modes_and_qa.md`](references/workflow_modes_and_qa.md).
 
 ---
 
@@ -149,94 +129,18 @@ Last resort. Prefer MCP tools from Modes A–E. `execute_code` is for processing
 ---
 
 ### Mode G: Stepped Contour Density Mapping for Axonometrics (Architectural Isopleth Standard)
-
-When rendering density distributions (Parks, Environmental Plumes, Noise dBA, Demographics) for 3D exploded axonometric plates:
-
-1. **Academic Rigor & Zero-Bias Invariant (Strict Prohibition on Fake Weighting)**:
-   - **Never Inject Arbitrary Multipliers**: Never artificially weight spatial points to force a study site into a pre-determined visual peak.
-   - **Scale-Appropriate Bandwidth Selection**: Always select KDE search radius (bandwidth `h`) based on physical phenomena at the active scale (e.g., macro atmospheric transport across `3,500m–4,000m` for citywide plumes, vs. `500m–1,000m` for pedestrian walkability).
-   - **Dual Spatial Reality Preservation**: Keep Point Density (KDE continuous physical intensity per km²) distinct from Administrative Aggregation (Choropleth total municipal volume per district polygon).
-2. **Metric Projected KDE (`EPSG:32647` / Local UTM)**:
-   - Execute `qgis:heatmapkerneldensityestimation` in metric units (Radius `3,500m–4,000m` for macro scale, Pixel `60m–100m`, Quartic kernel).
-3. **Empirical Percentile Reclassification (`native:reclassifybytable`)**:
-   - Reclassify into 4–5 discrete integer tiers `[1..5]` based on empirical distribution percentiles (e.g., P50, P75, P90, P95). Set background/void threshold to `0` (transparent).
-4. **Vector Polygonization (`gdal:polygonize`)**:
-   - Polygonize the reclassified raster to guarantee **strictly 1 clean outer contour border per tier** with zero internal sub-lines.
-5. **Geometric Curve Smoothing (`native:smoothgeometry`)**:
-   - Run 4 smoothing iterations (`offset=0.25`) to convert pixel step edges into clean architectural vector curves.
-6. **Unclipped Organic Extent**:
-   - Do not clip to municipal boundaries; allow the soft contour curves to extend smoothly into surrounding space for clean 3D axonometric plate layering.
+Zero-bias metric KDE (`qgis:heatmapkerneldensityestimation` in local UTM) → empirical percentile reclassification (`native:reclassifybytable`, 4–5 tiers, void `0`) → `gdal:polygonize` (1 outer border/tier) → `native:smoothgeometry` (4 iterations, `offset=0.25`, unclipped extent). Full 6-step pipeline in [`references/workflow_modes_and_qa.md`](references/workflow_modes_and_qa.md).
 
 ---
 
 ## 3. Universal Cartographic & Spatial Integrity Protocol (Lean 4-Step Lifecycle)
 
-```
-┌─────────────────────────────────────────────────────────────────────────┐
-│ 1. TARGETED SIBLING PROBE (Scope: 1 Sibling in Destination Group)       │
-│    • Probe ONLY the direct sibling layer in the destination group.      │
-│    • Extract 4 parameters: Naming format, Stroke style, Dual            │
-│      Transparency (Opacity + Fill Alpha), and Categorization field.     │
-│    • Zero project-wide dumps: Never inspect unrelated groups.           │
-└────────────────────────────────────┬────────────────────────────────────┘
-                                     │
-┌────────────────────────────────────▼────────────────────────────────────┐
-│ 2. CLEAN INSERTION & SINGLE-NODE INVARIANT (Scope: Target Group)        │
-│    • Group-First: Target parent group must exist before insertion.      │
-│    • Invariant Check: Exactly 1 legend node per layer.                  │
-│      (Verify len([c for c in group if c.layerId() == id]) == 1).        │
-│    • Naming Symmetry: Strictly follow sibling naming template:          │
-│      "{Prefix} — {Jurisdiction} ({Year})".                              │
-│    • Geographic Order: Primary jurisdiction on top, secondary below.    │
-└────────────────────────────────────┬────────────────────────────────────┘
-                                     │
-┌────────────────────────────────────▼────────────────────────────────────┐
-│ 3. DUAL-LEVEL TRANSPARENCY & CARTOGRAPHIC PARITY                        │
-│    • Global Layer Opacity: layer.opacity() (e.g. 1.0 or 0.85).          │
-│    • Symbol Fill Alpha: color="r,g,b,alpha" in QML (e.g. 220 for ~86%). │
-│    • Stroke Parity: Matching border color, width (mm), and pen style.   │
-│    • Semantic Palette: Matching RGB/Hex for identical land use classes. │
-└────────────────────────────────────┬────────────────────────────────────┘
-                                     │
-┌────────────────────────────────────▼────────────────────────────────────┐
-│ 4. LEAN VERIFICATION & INTEGRITY GUARD (Final Step)                     │
-│    • Run Lean 1-Line Probe Script (Under 30 tokens of output).          │
-│    • Visual QA: Capture 1 targeted canvas screenshot.                   │
-│    • Layer Count Safety: Verify len(proj.mapLayers()) before save.      │
-└─────────────────────────────────────────────────────────────────────────┘
-```
-
-### 3.1 Detailed Verification Checklist & Rules of Thumb
-
-1. **Dual-Transparency & Opacity Invariants**:
-   - **Presentation & Axonometric Layers (Mandatory 100% Solid)**: All boundary plates, territorial polygons, and presentation thematic layers **MUST have 100% solid opacity (`layer.opacity() == 1.0` and symbol fill `alpha == 255`)**.
-   - **Internal GIS Reference / Working Overlays**:
-     - **Global Layer Opacity** (`layer.opacity()`): Controls overall rendering rasterization (`0.0` = invisible, `1.0` = full). Set via `set_layer_property(property="opacity", value=1.0)`.
-     - **Symbol Fill Alpha** (`color="r,g,b,alpha"` in QML / symbol): Controls polygon fill transparency (e.g., `alpha="220"` ≈ 86% fill opacity over satellite orthomosaics).
-     - **Stroke Alpha**: Keep solid (`alpha="255"`) so polygon parcel boundaries stay crisp.
-2. **Single-Node Invariant (Zero Duplicate Legend Entries)**:
-   - Ensure there is exactly 1 tree node in the legend: `len([c for c in group.children() if c.layerId() == target_layer.id()]) == 1`.
-3. **Strict Naming Symmetry Template**:
-   - Multi-jurisdiction layers must share identical prefix, naming order, and year notation: `{Prefix} — {Jurisdiction} ({Year})`.
-4. **Dual (Labeled / No-Label) Layer Pairs**:
-   - Base Layer (`visible=true`): Styled without labels.
-   - Labeled Copy (`visible=false`): Duplicate layer styled with labels enabled.
-
-### 3.2 Lean One-Shot Verification Script (Token-Optimized QA)
-
-```python
-# Lean Layer QA Probe — outputs 1 line (< 30 tokens)
-proj = QgsProject.instance()
-layer = proj.mapLayersByName("<Layer Name>")[0]
-nodes = [n for n in proj.layerTreeRoot().findLayers() if n.layerId() == layer.id()]
-rend = layer.renderer()
-sym = rend.symbol() if hasattr(rend, "symbol") else rend.symbols(QgsRenderContext())[0]
-sl = sym.symbolLayer(0)
-
-print(f"Layer: {layer.name()} | Nodes: {len(nodes)} | CRS: {layer.crs().authid()} | "
-      f"Count: {layer.featureCount()} | Opacity: {layer.opacity():.2f} | "
-      f"FillAlpha: {sym.color().alpha()} | Stroke: {sl.strokeColor().name()}:{sl.strokeWidth():.2f}mm")
-```
+| Step | Scope | Invariants & Key Parameters |
+|:---|:---|:---|
+| **1. Targeted Sibling Probe** | 1 direct sibling in destination group | Extract 4 params: naming format, stroke style, dual transparency (opacity + fill alpha), categorization field. Zero project-wide dumps. |
+| **2. Clean Insertion & Single-Node** | Target parent group | Group-first (`create_layer_group`); single-node invariant (`len([c for c in group if c.layerId() == id]) == 1`); naming `{Prefix} — {Jurisdiction} ({Year})`; primary jurisdiction on top. |
+| **3. Dual-Level Transparency** | Target layer + QML symbol | Presentation/axonometric layers: `opacity == 1.0` & `alpha == 255`. Working overlays: match sibling `layer.opacity()`, QML fill `alpha`, solid stroke `255`, and semantic palette. |
+| **4. Lean Verification Guard** | Target layer + project | Run Lean 1-Line QA Probe ([`references/workflow_modes_and_qa.md`](references/workflow_modes_and_qa.md), `< 30` tokens), capture 1 targeted canvas screenshot, and verify `len(proj.mapLayers())` before save. |
 
 ---
 
@@ -263,12 +167,12 @@ print(f"Layer: {layer.name()} | Nodes: {len(nodes)} | CRS: {layer.crs().authid()
 
 ---
 
-## 5. Composable `/xboost`, `/xpublish` & `/xultra` Elastic Cognitive Swarm (Anti-"Multiple-Mouses" QGIS Gate)
+## 5. Composable `/xboost`, `/xpublish` & Anti-"Multiple-Mouses" QGIS Gate (`/xultra`, `/swarm`, `run_workflow`)
 
-Because `QgsProject.instance()`, `QgsLayerTreeRegistryBridge`, and the `iface.mapCanvas()` renderer run on a **single main Qt GUI thread** inside each QGIS instance (and SIP pointers can segfault under concurrent mutation), parallel subagents must never issue concurrent live MCP mutations against the same `instance`.
+Because `QgsProject.instance()`, `QgsLayerTreeRegistryBridge`, and `iface.mapCanvas()` run on a **single Qt GUI thread** per QGIS instance (and SIP pointers can segfault under concurrent writes), parallel workers must never issue concurrent live MCP mutations against the same `instance`.
 
 | Chained Skill | Synergy & Execution Handoff |
 |:---|:---|
-| **`/qgis` + `/xboost`** | **Falsifiable Spatial & Cartographic Loop**: Formulate CRS/feature-count/symbology invariants first, run the Lean 1-Line QA Probe (§3.2), and verify `len(proj.mapLayers())` before saving. |
-| **`/qgis` + `/xpublish`** | **Plugin Packaging Handoff**: When authoring or testing a custom PyQGIS plugin inside QGIS, hand off to `/xpublish` (`--platform qgis`, alias `/xpublish-qgis`) for deterministic Qt6/QGIS 4 lint auditing (`check_qt6.py`) and single-root `.zip` release packaging (`package_qgis.py`). |
-| **`/qgis` + `/xultra`** | **Anti-"Multiple-Mouses" QGIS Serialization Gate**: Never allow `N > 1` parallel subagents to call `execute_code`, `add_*_layer`, `apply_style_qml`, or layer-tree moves on the same QGIS `instance` simultaneously. Use one of two safe patterns:<br>1. **Offline GeoPackage / `.qml` Sharding + Serialized Bridge Insertion (Default)**: Parallel Builders run offline spatial scripts (`geopandas`, `shapely`, `pyproj`, `gdal`) or author `.qml` style XML files in isolated disk paths (`Pointer-Not-Payload`); the single Coordinator then attaches the finished `.gpkg`/`.geojson` layers and `.qml` files sequentially to the live `QgsProject.instance()` while guarding `layerTreeRegistryBridge()`.<br>2. **Multi-Instance Window Isolation (`instance`)**: If `list_qgis_instances` reports multiple open QGIS windows on distinct `.qgz` copies, bind each subagent to its own dedicated `instance` ID. |
+| **`/qgis` + `/xboost`** | **Falsifiable Spatial & Cartographic Loop**: Formulate CRS/feature-count/symbology invariants first, run the Lean 1-Line QA Probe ([`references/workflow_modes_and_qa.md`](references/workflow_modes_and_qa.md)), and verify `len(proj.mapLayers())` before saving. |
+| **`/qgis` + `/xpublish`** | **Plugin Packaging Handoff**: Hand off custom PyQGIS plugins to `/xpublish` (`--platform qgis`, alias `/xpublish-qgis`) for Qt6/QGIS 4 lint auditing (`check_qt6.py`) and single-root `.zip` packaging (`package_qgis.py`). |
+| **`/qgis` + `/xultra` / `/swarm` / `run_workflow`** | **Anti-"Multiple-Mouses" QGIS Serialization Gate**: Never allow `N > 1` parallel workers to call `execute_code`, `add_*_layer`, `apply_style_qml`, or tree moves on the same `instance` simultaneously:<br>1. **Offline GeoPackage / `.qml` Sharding + Single-Writer Owner (Default)**: Parallel offline workers (`run_workflow` or `/swarm` `workspace:"share"`) build `.gpkg`/`.geojson` outputs (`geopandas`/`shapely`/`pyproj`/`gdal`) and `.qml` styles on disk (`Pointer-Not-Payload`); **one designated live-QGIS writer** attaches them sequentially while guarding `layerTreeRegistryBridge()`.<br>2. **Multi-Instance Window Isolation (`instance`)**: Bind each worker to its own dedicated `instance` ID from `list_qgis_instances` on distinct `.qgz` copies. |

@@ -4,21 +4,27 @@ import subprocess
 import sys
 
 sys.dont_write_bytecode = True
-if sys.stdout and hasattr(sys.stdout, "reconfigure"):
-    sys.stdout.reconfigure(encoding="utf-8")
 
 
 def find_latest_components(workspace_dir):
     cs_files = []
     skip_dirs = {
-        "TestCompile",
+        "testcompile",
         "node_modules",
         "bin",
         "obj",
+        "version_history_archive",
+        "_archive",
+        "archive",
+        "archives",
     }
     for root, dirs, files in os.walk(workspace_dir):
         dirs[:] = [
-            d for d in dirs if d not in skip_dirs and not d.startswith(".")
+            d
+            for d in dirs
+            if not d.startswith(".")
+            and d.lower() not in skip_dirs
+            and not d.lower().endswith("_archive")
         ]
         for file in files:
             if file.endswith(".cs") and "backup" not in file.lower():
@@ -26,6 +32,7 @@ def find_latest_components(workspace_dir):
                 cs_files.append(filepath)
 
     groups = {}
+    ver_pat = re.compile(r"^([A-Za-z0-9_-]+?)_[vV](\d+)(?:_([A-Za-z0-9-]+))?$")
     for filepath in cs_files:
         filename = os.path.splitext(os.path.basename(filepath))[0]
 
@@ -34,27 +41,31 @@ def find_latest_components(workspace_dir):
             if "RunScript" not in content:
                 continue
 
-        match = re.match(r"^([A-Za-z0-9_-]+?)_[vV](\d+)$", filename)
+        match = ver_pat.match(filename)
         if match:
             base_name = match.group(1)
             version = int(match.group(2))
+            suffix_rank = 1 if match.group(3) else 0
         else:
             base_name = filename
             version = 0
+            suffix_rank = 0
 
         if base_name not in groups:
             groups[base_name] = []
-        groups[base_name].append((version, filepath))
+        groups[base_name].append((version, suffix_rank, filepath))
 
     latest_files = []
     for base_name, files_list in groups.items():
-        files_list.sort(key=lambda x: x[0], reverse=True)
-        latest_files.append(files_list[0][1])
+        files_list.sort(key=lambda x: (x[0], x[1], x[2]), reverse=True)
+        latest_files.append(files_list[0][2])
 
     return latest_files
 
 
 def main():
+    if sys.stdout and hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     if len(sys.argv) < 2:
         print("Usage: python batch_update.py <workspace_dir>", file=sys.stderr)
         sys.exit(1)

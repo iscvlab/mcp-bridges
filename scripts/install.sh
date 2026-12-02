@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # MCP Bridges — Universal Installer (macOS & Linux)
-# Links the 7 creative, CAD & spatial MCP bridge skills into Claude Code (~/.claude/skills),
+# Links the 8 creative, CAD & spatial MCP bridge skills into Claude Code (~/.claude/skills),
 # Grok (~/.grok/skills), Gemini/Antigravity (~/.gemini/config/skills), and Cursor/Codex (~/.agents/skills).
 
 set -e
@@ -9,7 +9,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SKILLS_SRC="$SCRIPT_DIR/skills"
 
 echo "============================================================"
-echo "  ⚡ MCP Bridges (7 Skills) — Universal Installer"
+echo "  ⚡ MCP Bridges (8 Skills) — Universal Installer"
 echo "============================================================"
 echo "Source: $SKILLS_SRC"
 
@@ -120,5 +120,5 @@ fi
 
 echo ""
 echo "============================================================"
-echo "  ✓ Installation Complete! All 7 skills ready to trigger."
+echo "  ✓ Installation Complete! All 8 skills ready to trigger."
 echo "============================================================"
