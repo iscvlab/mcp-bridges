@@ -1,10 +1,10 @@
 # QGIS Advanced PyQGIS, Layer Tree Surgery & Crash Prevention Protocol
 
-Detailed reference documentation for [`qgis/SKILL.md`](../SKILL.md) regarding low-level PyQGIS quirks, C++ pointer safety, and layer tree manipulation in QGIS 3.28–3.40.
+Detailed reference documentation for [`qgis/SKILL.md`](../SKILL.md) regarding low-level PyQGIS quirks, C++ pointer safety, and layer tree manipulation in QGIS 3.28+ (3.x SIP).
 
 ---
 
-## 1. SIP Symbol Clone Crash Mechanics (QGIS 3.28–3.40, SIP/C++ Renderers)
+## 1. SIP Symbol Clone Crash Mechanics (QGIS 3.28+ / 3.x SIP C++ Renderers)
 
 Python-constructed `QgsSymbol` / `QgsSymbolLayer` / `Qgs*Renderer` objects hold transient pointers that SIP can prematurely garbage collect or corrupt. Any subsequent C++ `clone()` or serialization causes an instant segmentation fault (`SIGSEGV` at `sipQgsFillSymbol::clone`).
 
@@ -69,3 +69,36 @@ If layers in a `.qgz` project report `isValid() == False` (`[!]` warning icon):
      ```python
      assert len([lyr for lyr in QgsProject.instance().mapLayers().values() if not lyr.isValid()]) == 0
      ```
+
+---
+
+## 4. Inverted `loadNamedStyle`, Headless Canvas & Non-Destructive Temp Layers
+
+1. **Inverted `loadNamedStyle` Return Tuple & Safe XML Parsing**:
+   - `QgsMapLayer.loadNamedStyle(path)` returns `(err_msg, ok)` — unpacking as `ok, err` silently treats empty error strings `""` as falsy failure. Always unpack `err_msg, ok`, and parse `.qml` XML via `xml.etree.ElementTree.parse()`:
+   ```python
+   import xml.etree.ElementTree as ET
+   err_msg, ok = layer.loadNamedStyle(qml_path)
+   assert ok, f"QML load failed: {err_msg}"
+   root = ET.parse(qml_path).getroot()
+   ```
+2. **Headless Standalone PyQGIS & Offscreen XYZ Rendering**:
+   - Always initialize `QgsApplication([], False)` (empty `argv`, avoiding Qt CLI parsing conflicts with `sys.argv`). Render XYZ/tile basemaps through an offscreen `QgsMapCanvas` — never call `waitForFinished()` on live XYZ tile layers (which deadlocks the Qt event loop).
+   ```python
+   qgs = QgsApplication([], False)
+   qgs.initQgis()
+   canvas = QgsMapCanvas()
+   ```
+3. **Non-Destructive Temporary Overlay Layers & Windows GDAL Locks**:
+   - When loading temporary rasters/vectors solely for export or layout rendering, add them with `addToLegend=False`, release the Python reference before unlinking on Windows (avoiding GDAL file-handle locks), and restore the project's dirty flag without mutating `.qgz`:
+   ```python
+   was_dirty = proj.isDirty()
+   proj.addMapLayer(tmp_lyr, False)
+   try:
+       # render layout / export plate
+       pass
+   finally:
+       proj.removeMapLayer(tmp_lyr.id())
+       del tmp_lyr  # release Windows GDAL handle before os.unlink()
+       proj.setDirty(was_dirty)
+   ```

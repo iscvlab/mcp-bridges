@@ -10,7 +10,7 @@
 
 **MCP Bridges** (`iscvlab/mcp-bridges`) is a production-grade **Model Context Protocol (MCP) & desktop CAD/GIS/Design automation suite** engineered by **[ISCV | Isocurve Research Lab (`@iscvlab`)](https://github.com/iscvlab)** and **selected for the [XERJ Corpus Hub](https://hub.xerj.org)** (`144` resolved graph edges via `xerj autoindex`). It connects **any AI coding agent — cloud, IDE, CLI, or local LLM (`Ollama`, `vLLM`, `LM Studio`, `OpenHands`, `Cline`, `Continue`, `Aider`, `Claude Code`, `Codex`, `Cursor`, `Grok`, `Gemini / Antigravity`, or custom agent frameworks)** on **Windows, macOS, and Linux** directly to live and headless desktop sessions of **Autodesk AutoCAD (`/cad`, `/autocad`)**, **McNeel Rhinoceros 3D (`/rhino`, `/rhino-alias`)**, **Grasshopper (`/grasshopper`, `/components-log`)**, **QGIS Desktop (`/qgis`)**, **Adobe Illustrator (`/illustrator`)**, and **Figma (`/figma`)**—hardened with **Elastic Cognitive Swarm (`/xultra`) Anti-"Multiple-Mouses" Live MCP Serialization**.
 
-Sister toolkits & upstream contributions: **[xboost](https://github.com/iscvlab/xboost)** (15-Skill `/x*` Agent Ecosystem & 10 Python CLI & MCP Engines, `v3.5.0`) · **[xocr](https://github.com/iscvlab/xocr)** (Hybrid Document AI, Two-Stage LaTeX `booktabs` & HTML Table Surgery, and Local `SCB 10X Typhoon-OCR v1.5` × `Baidu Unlimited-OCR-2` Engine · **[Upstream PR #15 to `scb-10x/typhoon-ocr`](https://github.com/scb-10x/typhoon-ocr/pull/15)**) · **[Upstream PRs #2922–#2927 to `xerj-org/xerj`](https://github.com/xerj-org/xerj/pulls?q=is%3Apr+author%3Anapattan)** (Antigravity MCP verification [`#2923`](https://github.com/xerj-org/xerj/pull/2923)/[`#2927`](https://github.com/xerj-org/xerj/pull/2927), Gemini & Antigravity skill root discovery [`#2926`](https://github.com/xerj-org/xerj/pull/2926), legacy Thai PDF PUA normalization [`#2925`](https://github.com/xerj-org/xerj/pull/2925), and Windows MSVC unit tests [`#2924`](https://github.com/xerj-org/xerj/pull/2924)).
+Sister toolkits & upstream contributions: **[xboost](https://github.com/iscvlab/xboost)** (16-Skill `/x*` Agent Ecosystem & 11 Python CLI & MCP Engines, `28,901` LOC, [`v3.7.0 LIVE`](https://github.com/iscvlab/xboost/releases/tag/v3.7.0)) · **[xlaya](https://github.com/iscvlab/xlaya)** (5-Profile System 1 → System 1.5 Semantic Decision, Code-Graph Sieve & Conformal Triage Engine, [`v2.5.0 LIVE`](https://github.com/iscvlab/xlaya/releases/tag/v2.5.0) · [PyPI `xlaya-mcp`](https://pypi.org/project/xlaya-mcp/) & Official MCP Registry `io.github.iscvlab/xlaya`) · **[xocr](https://github.com/iscvlab/xocr)** (Hybrid Document AI, Two-Stage LaTeX `booktabs` & HTML Table Surgery, and Local `SCB 10X Typhoon-OCR v1.5` × `Baidu Unlimited-OCR-2` Engine, `v2.4.0` local; latest remote tag [`v2.1.0 LIVE`](https://github.com/iscvlab/xocr/releases/tag/v2.1.0) · **[Upstream PR #16 to `scb-10x/typhoon-ocr` (`Closed`)](https://github.com/scb-10x/typhoon-ocr/pull/16)**) · **[sse-space-syntax](https://github.com/iscvlab/sse-space-syntax)** (C++/Rust/Python Space Syntax & Isovist Engine, [`v1.2.2 LIVE`](https://plugins.qgis.org/plugins/space_syntax_engine/), QGIS Portal `#6905`, `409` downloads) · **[Upstream PRs #2922–#2927 to `xerj-org/xerj`](https://github.com/xerj-org/xerj/pulls?q=is%3Apr+author%3Anapattan)** (Antigravity MCP verification [`#2923`](https://github.com/xerj-org/xerj/pull/2923)/[`#2927`](https://github.com/xerj-org/xerj/pull/2927), Gemini & Antigravity skill root discovery [`#2926`](https://github.com/xerj-org/xerj/pull/2926), legacy Thai PDF PUA normalization [`#2925`](https://github.com/xerj-org/xerj/pull/2925), and Windows MSVC unit tests [`#2924`](https://github.com/xerj-org/xerj/pull/2924)).
 
 ---
 
@@ -18,7 +18,7 @@ Sister toolkits & upstream contributions: **[xboost](https://github.com/iscvlab/
 
 * **8 Production Desktop & Cloud Bridges**: Unifies headless & live AutoCAD `.dwg`/`.dxf` synthesis (`/cad`), 3D NURBS/Mesh modeling (`/rhino`, `/rhino-alias`), parametric data-tree wiring (`/grasshopper`, `/components-log`), geospatial PyQGIS analysis (`/qgis`), Swiss vector plate layout (`/illustrator`), and bidirectional HTML-to-Figma Auto-Layout sync (`/figma`) under a single portable skill architecture.
 * **Zero-UI-Freeze & Crash-Immune Execution**: Enforces headless `accoreconsole` staging & malformed-DXF `OBJECTS` recovery in AutoCAD, deferred batch solving in Grasshopper (`solve=false` across `g1_connect_many` → single `g1_solve_graph`, **`18.5×` faster** than per-wire solving), SIP C++ pointer crash guards in QGIS (`QgsLayerTreeRegistryBridge.setEnabled(False)`), and ascending Z-order grouping in Illustrator.
-* **Context-Lean Discovery (`330.75 chars` Mean YAML)**: All `8` bridges pass the strict `≤ 400`-character YAML discovery target (`305-373` chars, **`100.0%` dual `Use when` + `Do NOT use for` routing guards**) and disclose low-level crash & DXF/XRef recovery (`references/tree_surgery_protocol.md`, `references/dwg_dxf_xref_recipes.md`) only on demand.
+* **Context-Lean Discovery (`336.12 chars` Mean YAML)**: All `8` bridges pass the strict `≤ 400`-character YAML discovery target (`305-387` chars stripped YAML description length, **`100.0%` dual `Use when` + `Do NOT use for` routing guards**) and disclose low-level crash, DXF/XRef, PyQGIS QA, and Rhino 8 Roslyn API recipes (`references/tree_surgery_protocol.md`, `references/workflow_modes_and_qa.md`, `references/dwg_dxf_xref_recipes.md`, `references/rhino8_api_pitfalls.md`) only on demand.
 * **Which Bridge Should You Invoke?**
   * **2D/3D CAD & Parametric Solvers**: `/cad` (headless AutoCAD `accoreconsole`, malformed DXF recovery, XRef board synthesis & live COM QA), `/rhino` (live 3D viewport & multi-slot `spawn_slot`), `/grasshopper` (canvas wiring & data trees), `/rhino-alias` (persistent `! _-RunPythonScript` macros), `/components-log` (`RunScript` C# registry parser).
   * **Geospatial & Cartography**: `/qgis` (live PyQGIS, metric UTM `EPSG:32647` geoprocessing, `.qml` styling & SIP-safe layer tree surgery).
@@ -37,7 +37,7 @@ Install iscvlab/mcp-bridges (https://github.com/iscvlab/mcp-bridges): detect my 
 | **1. Parametric Graph Wiring Speed ↑**<br>*(20-Component Grasshopper Graph)* | **`/grasshopper` Batch Defer (`solve=false`)**<br>Naive Per-Wire MCP Loop (`20×` Re-Solves) | `████████████████████` **`18.5× Faster`**<br>`█░░░░░░░░░░░░░░░░░░░` `1.0× Baseline` | **`1.4 s` (`1` Final `g1_solve_graph` Pass)** ✨<br>`25.9 s` (`20` Redundant Canvas Freezes) |
 | **2. C# Component Registry Sync ↑**<br>*(61 Grasshopper `.cs` Script Files)* | **`/components-log` (`scripts/batch_update.py` CLI)**<br>Manual Signature & Comment Audit | `████████████████████` **`100.0% Automated`**<br>`░░░░░░░░░░░░░░░░░░░░` `0.0% Automated` | **`0.18 s` (`61 / 61` `.cs` Signatures Parsed)** ✨<br>`~45 min` Manual Inspection & Markdown Edits |
 | **3. Live GUI Crash & Race Immunity ↑**<br>*(Multi-Agent `/xultra` Swarm Execution)* | **Single-Mouse + SIP / Z-Order Guards**<br>Unserialized Concurrent GUI Mutation | `████████████████████` **`100.0% Safe`**<br>`████░░░░░░░░░░░░░░░░` `20.0% Safe` | **`0` C++ `SIGSEGV` / `0` Z-Order Flips** ✨<br>Frequent QGIS SIP Crash & Selection Race |
-| **4. System-Prompt Budget Guard ↑**<br>*(`≤ 400`-Char Target & Dual Triggers)* | **`mcp-bridges` Suite (`N = 8` Skills)**<br>All Installed Host Skills (`N = 109`)<br>Official Cloud/Vendor Skills (`N = 31`) | `████████████████████` **`100.0% (8/8 Pass)`**<br>`██████░░░░░░░░░░░░░░` `29.4% (32/109)`<br>`█████░░░░░░░░░░░░░░░` `25.8% (8/31)` | **`330.75` chars Mean (`305-373` range)** ✨<br>`323.61` chars Mean (`29.4%` Dual Guards)<br>`428.61` chars Mean (`25.8%` Dual Guards) |
+| **4. System-Prompt Budget Guard ↑**<br>*(`≤ 400`-Char Target & Dual Triggers)* | **`mcp-bridges` Suite (`N = 8` Skills)**<br>All Installed Host Skills (`N = 109`)<br>Official Cloud/Vendor Skills (`N = 31`) | `████████████████████` **`100.0% (8/8 Pass)`**<br>`██████░░░░░░░░░░░░░░` `29.4% (32/109)`<br>`█████░░░░░░░░░░░░░░░` `25.8% (8/31)` | **`336.12` chars Mean (`305-387` range)** ✨<br>`323.61` chars Mean (`29.4%` Dual Guards)<br>`428.61` chars Mean (`25.8%` Dual Guards) |
 
 ---
 
@@ -152,12 +152,12 @@ mcp-bridges/
 | Skill Directory | YAML Budget (`≤ 400`) & Dual Guards | Bundled Scripts / Reference Specs | Primary Crash / Race Condition Prevented |
 | :--- | :---: | :--- | :--- |
 | `skills/cad` | `330 chars` • `100%` ✓ | `scripts/autocad_mcp_server.py`, `references/dwg_dxf_xref_recipes.md` | Prevents malformed DXF `OBJECTS` crashes, locked-XRef write denials, and multi-line COM `SendCommand` prompt hangs (`RPC_E_CALL_REJECTED`). |
-| `skills/qgis` | `312 chars` • `100%` ✓ | `references/tree_surgery_protocol.md` | Prevents Qt5/Qt6 SIP wrapper deletion (`RuntimeError: wrapped C/C++ object has been deleted`) during layer tree reordering. |
-| `skills/rhino` | `351 chars` • `100%` ✓ | `rhino/SKILL.md` (`spawn_slot` protocol) | Prevents active-selection collisions (`rs.SelectedObjects()`) by binding headless `RhinoCommon` geometry directly by `Guid`. |
-| `skills/grasshopper` | `373 chars` • `100%` ✓ | `grasshopper/SKILL.md` (`g1_*` `v0.3.0` schema) | Prevents `O(N²)` solver hangs by enforcing `solve=false` during multi-wire graph assembly and `replace=false` on multi-input pins. |
+| `skills/qgis` | `312 chars` • `100%` ✓ | `references/tree_surgery_protocol.md`, `references/workflow_modes_and_qa.md` | Prevents Qt5/Qt6 SIP wrapper deletion (`RuntimeError: wrapped C/C++ object has been deleted`) during layer tree reordering. |
+| `skills/rhino` | `387 chars` • `100%` ✓ | `rhino/SKILL.md` (`spawn_slot` protocol) | Prevents active-selection collisions (`rs.SelectedObjects()`) by binding headless `RhinoCommon` geometry directly by `Guid`. |
+| `skills/grasshopper` | `376 chars` • `100%` ✓ | `grasshopper/SKILL.md` (`g1_*` `v0.3.0` schema), `references/rhino8_api_pitfalls.md` | Prevents `O(N²)` solver hangs by enforcing `solve=false` during multi-wire graph assembly and `replace=false` on multi-input pins. |
 | `skills/rhino-alias` | `305 chars` • `100%` ✓ | `rhino-alias/SKILL.md` (Dual-OS macro generator) | Prevents broken Windows/macOS path quoting inside Rhino's `! _-RunPythonScript "..."` command macro parser. |
 | `skills/components-log` | `332 chars` • `100%` ✓ | `scripts/update_log.py`, `scripts/batch_update.py` | Prevents stale input/output parameter documentation across multi-layer C# Grasshopper simulation assemblies. |
-| `skills/illustrator` | `335 chars` • `100%` ✓ | `illustrator/SKILL.md` (Z-order & artboard ledger) | Prevents ExtendScript `groupItems.add()` from inverting visual stacking order when moving items into new parent groups. |
+| `skills/illustrator` | `339 chars` • `100%` ✓ | `illustrator/SKILL.md` (Z-order & artboard ledger) | Prevents ExtendScript `groupItems.add()` from inverting visual stacking order when moving items into new parent groups. |
 | `skills/figma` | `308 chars` • `100%` ✓ | `figma/SKILL.md` (Option B port `8765` bridge) | Prevents port-binding conflicts (`EADDRINUSE` on `8765`) when comparing multiple UI prototypes in parallel. |
 
 </details>
@@ -249,6 +249,8 @@ mkdir -p .agents/skills && cp -r mcp-bridges/skills/* .agents/skills/
 mcp-bridges/
 ├── README.md
 ├── LICENSE                               ← MIT License
+├── .gitattributes                        ← Enforces UTF-8 LF line endings across Dual-OS checkouts
+├── .flake8                               ← Flake8 style config (120-char line limit, sister-repo parity)
 ├── .gitignore
 ├── llms.txt                              ← Machine-readable LLM & XERJ corpus index
 ├── skills/
@@ -257,8 +259,10 @@ mcp-bridges/
 │   ├── cad/scripts/autocad_mcp_server.py
 │   ├── qgis/SKILL.md
 │   ├── qgis/references/tree_surgery_protocol.md
+│   ├── qgis/references/workflow_modes_and_qa.md
 │   ├── rhino/SKILL.md
 │   ├── grasshopper/SKILL.md
+│   ├── grasshopper/references/rhino8_api_pitfalls.md
 │   ├── rhino-alias/SKILL.md
 │   ├── components-log/SKILL.md
 │   ├── components-log/scripts/update_log.py
@@ -274,13 +278,15 @@ mcp-bridges/
 
 ## 5. Related Toolkits, Author & License
 
-* **[xboost v3.5.0](https://github.com/iscvlab/xboost)**: Composable 15-skill `/x*` AI agent ecosystem (`/xboost`, `/xbrief`, `/xcontext`, `/xcreate-skill`, `/xdeep-research`, `/xkickoff`, `/xlaya`, `/xlearn`, `/xmouse`, `/xobsidian`, `/xocr`, `/xplan`, `/xpublish`, `/xsync`, `/xultra`).
-* **[xocr v2.1.0](https://github.com/iscvlab/xocr)**: High-speed C++ PyMuPDF vector/table extractor, Two-Stage LaTeX `booktabs` & scanned HTML `<table>` → RFC-4180 CSV surgery (`19-97 ms/page`, `15.0×-3,326×` faster hybrid routing), Thai PUA/Sara-Am normalizer, and 4-Tier local `SCB 10X Typhoon-OCR v1.5` (`Qwen3-VL`) & `baidu/Unlimited-OCR-2` engine (**[Upstream PR #15 to `scb-10x/typhoon-ocr`](https://github.com/scb-10x/typhoon-ocr/pull/15)** & **[Upstream PR #2925 to `xerj-org/xerj`](https://github.com/xerj-org/xerj/pull/2925)**).
+* **[xboost v3.7.0](https://github.com/iscvlab/xboost)**: Composable 16-skill `/x*` AI agent ecosystem (`/xboost`, `/xbrief`, `/xcontext`, `/xcreate-skill`, `/xdeep-research`, `/xkickoff`, `/xlaya`, `/xlearn`, `/xmouse`, `/xobsidian`, `/xocr`, `/xplan`, `/xpublish`, `/xrelay`, `/xsync`, `/xultra`) & `11` Python CLI and MCP engines (`28,901` LOC, `91/91` pytest).
+* **[xlaya v2.5.0](https://github.com/iscvlab/xlaya)**: 5-Profile System 1 → System 1.5 semantic decision, AST/DI code-graph sieve, and conformal triage sidecar ([PyPI `xlaya-mcp==2.5.0`](https://pypi.org/project/xlaya-mcp/), Official MCP Registry `io.github.iscvlab/xlaya`, `43/43` pytest).
+* **[xocr v2.1.0](https://github.com/iscvlab/xocr)**: High-speed C++ PyMuPDF vector/table extractor, Two-Stage LaTeX `booktabs` & scanned HTML `<table>` → RFC-4180 CSV surgery (`19-97 ms/page`, `15.0×-3,326×` faster hybrid routing), Thai PUA/Sara-Am normalizer, and local `SCB 10X Typhoon-OCR v1.5` (`Qwen3-VL`) & `baidu/Unlimited-OCR-2` engine (**[Upstream PR #16 to `scb-10x/typhoon-ocr` (`Closed`)](https://github.com/scb-10x/typhoon-ocr/pull/16)** & **[Upstream PR #2925 to `xerj-org/xerj`](https://github.com/xerj-org/xerj/pull/2925)**).
+* **[sse-space-syntax v1.2.2](https://github.com/iscvlab/sse-space-syntax)**: High-performance C++/Rust/Python Space Syntax & Isovist Engine ([QGIS Plugin Portal `#6905`](https://plugins.qgis.org/plugins/space_syntax_engine/), `409` downloads).
 * **[xerj-org/xerj (Upstream PRs #2922–#2927)](https://github.com/xerj-org/xerj/pulls?q=is%3Apr+author%3Anapattan)**: Selected `iscvlab/mcp-bridges` for the [XERJ Corpus Hub](https://hub.xerj.org); contributed Gemini & Antigravity skill root auto-indexing ([PR #2926](https://github.com/xerj-org/xerj/pull/2926)), live Antigravity Windows 11 MCP verification (`22/22` tools in `2–3 ms`, [PR #2923](https://github.com/xerj-org/xerj/pull/2923) & [PR #2927](https://github.com/xerj-org/xerj/pull/2927)), legacy Thai PDF PUA normalization ([PR #2925](https://github.com/xerj-org/xerj/pull/2925)), and Windows MSVC unit test fixes ([PR #2924](https://github.com/xerj-org/xerj/pull/2924)).
 * **[qgis-axonometric-transformer v1.2.2](https://plugins.qgis.org/plugins/axonometric_transformer/)**: Official QGIS plugin (Plugin ID: `6219`) for 1-click isometric, dimetric, and oblique axonometric map diagrams.
 
 **Napat Phasundhiae**  
-*Computational Design Technologist | Spatial Analytics • Urban & Environmental Simulation • Workflow Automation*
+*Geospatial & Environmental Analyst | GeoAI • Climate Risk • Environmental Simulation*
 
 * **GitHub**: [@napattan](https://github.com/napattan) · [ISCV | Isocurve Research Lab (@iscvlab)](https://github.com/iscvlab)
 * **LinkedIn**: [linkedin.com/in/napatphas](https://www.linkedin.com/in/napatphas/)

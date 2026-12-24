@@ -585,33 +585,6 @@ def tool_acad_stage0_clean(
     return res
 
 
-def tool_acad_bma_stage0_clean(
-    dwg_path: str,
-    out_dxf_path: str,
-    out_dwg_path: Optional[str] = None,
-    run_audit: bool = True,
-    purge_passes: int = 3,
-    delete_origin_outliers: bool = True,
-    origin_outlier_radius: float = 100.0,
-    delete_layers: Optional[List[str]] = None,
-    overkill_layers: Optional[List[str]] = None,
-    timeout_sec: int = 180,
-) -> Dict[str, Any]:
-    """Backward-compatible alias delegating to `tool_acad_stage0_clean`."""
-    return tool_acad_stage0_clean(
-        dwg_path=dwg_path,
-        out_dxf_path=out_dxf_path,
-        out_dwg_path=out_dwg_path,
-        run_audit=run_audit,
-        purge_passes=purge_passes,
-        delete_origin_outliers=delete_origin_outliers,
-        origin_outlier_radius=origin_outlier_radius,
-        delete_layers=delete_layers,
-        overkill_layers=overkill_layers,
-        timeout_sec=timeout_sec,
-    )
-
-
 def tool_acad_live_command(command: str) -> Dict[str, Any]:
     import base64
 
@@ -793,19 +766,6 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             "layers, run _AUDIT Y, multi-pass -PURGE ALL/REGAPPS, selective "
             "OVERKILL on safe 2D layers, and export R2018 ASCII .dxf without "
             "shifting projected coordinates or exploding survey points."
-        ),
-        "inputSchema": {
-            "type": "object",
-            "properties": _STAGE0_PROPS,
-            "required": ["dwg_path", "out_dxf_path"],
-            "additionalProperties": False,
-        },
-    },
-    {
-        "name": "acad_bma_stage0_clean",
-        "description": (
-            "Backward-compatible alias for acad_stage0_clean (Stage-0 "
-            "headless DWG pre-clean and 16-decimal R2018 ASCII DXF export)."
         ),
         "inputSchema": {
             "type": "object",

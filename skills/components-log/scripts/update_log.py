@@ -2,8 +2,39 @@ import json
 import os
 import re
 import sys
+import tempfile
 
 sys.dont_write_bytecode = True
+
+
+def _atomic_write_text(target_path, content):
+    """Atomically write UTF-8 LF text via sibling temp file + os.replace (OneDrive-safe)."""
+    parent_dir = os.path.dirname(os.path.abspath(target_path)) or "."
+    os.makedirs(parent_dir, exist_ok=True)
+    base = os.path.basename(target_path)
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            newline="\n",
+            dir=parent_dir,
+            prefix=f".{base}.",
+            suffix=".tmp",
+            delete=False,
+        ) as fh:
+            tmp_path = fh.name
+            fh.write(content)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp_path, target_path)
+        tmp_path = None
+    finally:
+        if tmp_path and os.path.exists(tmp_path):
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
 
 
 def get_layer_from_path(filepath):
@@ -319,6 +350,9 @@ def generate_markdown(db):
 def main():
     if sys.stdout and hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
+    if any(arg in ("-h", "--help") for arg in sys.argv[1:]):
+        print("Usage: python update_log.py <workspace_dir> <filepath>")
+        sys.exit(0)
     if len(sys.argv) < 3:
         msg = "Usage: python update_log.py <workspace_dir> <filepath>"
         print(msg, file=sys.stderr)
@@ -371,13 +405,11 @@ def main():
         "outputs": outputs,
     }
 
-    with open(db_path, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(db, f, indent=2)
+    _atomic_write_text(db_path, json.dumps(db, indent=2))
 
     md_content = generate_markdown(db)
     md_path = os.path.join(workspace_dir, "components_log.md")
-    with open(md_path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(md_content)
+    _atomic_write_text(md_path, md_content)
 
     print(f"Successfully updated log for {comp_name} ({layer})")
 

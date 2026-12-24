@@ -24,6 +24,7 @@ Install iscvlab/mcp-bridges (https://github.com/iscvlab/mcp-bridges): detect my 
 - [skills/qgis/references/workflow_modes_and_qa.md](skills/qgis/references/workflow_modes_and_qa.md): Detailed Mode B/C/G geoprocessing, `.qml` cartography, stepped axonometric KDE contours, and Lean 1-Line QA Probe recipes.
 - [skills/rhino/SKILL.md](skills/rhino/SKILL.md): 3D NURBS/SubD/Mesh modeling, `spawn_slot` multi-instance isolation, and RhinoCommon C#/Python execution (`Rhino-MCP-Platform` `v0.3.0`).
 - [skills/grasshopper/SKILL.md](skills/grasshopper/SKILL.md): Parametric `g1_*` canvas wiring, deferred batch solving (`solve=false` -> `g1_solve_graph`, `18.5x` faster), and data tree surgery.
+- [skills/grasshopper/references/rhino8_api_pitfalls.md](skills/grasshopper/references/rhino8_api_pitfalls.md): Rhino 8+ Roslyn `/checked+`, `CSharpComponent` offline compilation, `GH_Panel` `UiScale`, `GH_GeometryPipeline` `SublayerFiltering`, `GH_Painter` `Flatten(0.10f)`, raw `DeflateStream`, and Tibidabo `.tba` baking pitfalls (`S-01`..`S-11`).
 - [skills/rhino-alias/SKILL.md](skills/rhino-alias/SKILL.md): Persistent RhinoPython command alias authoring and Dual-OS `! _-RunPythonScript` macro generation.
 - [skills/components-log/SKILL.md](skills/components-log/SKILL.md): Grasshopper C# (`Script_Instance`) registry parser and Markdown/JSON synchronizer.
 - [skills/components-log/scripts/update_log.py](skills/components-log/scripts/update_log.py): Single-component C# `RunScript` signature and parameter header parser.

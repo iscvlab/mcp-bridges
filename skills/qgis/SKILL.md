@@ -27,6 +27,7 @@ Before executing any QGIS operation, perform the following verification steps:
        ]
      }
      ```
+     *(Tip: For reproducible deployments, pin an immutable release tag or commit SHA instead of `refs/heads/main.zip`.)*
    - **Direct Binary Paths** (when configuring single-OS runners):
      - **macOS**: `~/.local/bin/uvx` or `/opt/homebrew/bin/uvx`
      - **Windows**: `%USERPROFILE%/.local/bin/uvx.exe`
@@ -149,7 +150,7 @@ Zero-bias metric KDE (`qgis:heatmapkerneldensityestimation` in local UTM) → em
 > [!IMPORTANT]
 > **Deep PyQGIS Protocols Disclosed**: Detailed SIP crash mechanics, cross-group layer moves, and broken datasource recovery steps are disclosed in [`references/tree_surgery_protocol.md`](references/tree_surgery_protocol.md).
 
-1. **SIP Symbol Clone Crash Invariant (QGIS 3.28–3.40)**:
+1. **SIP Symbol Clone Crash Invariant (QGIS 3.28+ / 3.x SIP)**:
    - Python-constructed symbols hold stale C++ pointers. Any later C++ `clone()` or serialization SIGSEGVs (`sipQgsFillSymbol::clone`).
    - Sequence: MCP-add layer → move to group → style via `.qml` + `apply_style_qml` on disk. **NEVER** construct `QgsFillSymbol` or `QgsCategorizedSymbolRenderer` from scratch in `execute_code`.
 2. **Layer-Tree Surgery (Zero-Layer Wipe Prevention)**:
@@ -164,6 +165,10 @@ Zero-bias metric KDE (`qgis:heatmapkerneldensityestimation` in local UTM) → em
    - Bracket direct edits with `start_editing` and `commit_edits` (or `rollback_edits` on error).
 6. **Strict Cross-Platform Relative Path Standard**:
    - Never commit or serialize machine-specific absolute paths into `.qgz` project files.
+7. **PyQGIS Style Tuple, Headless Canvas & Temp-Layer Locks** *(full recipes in [`references/tree_surgery_protocol.md`](references/tree_surgery_protocol.md))*:
+   - `loadNamedStyle(path)` returns **`(err_msg, ok)`** (inverted tuple — never unpack as `ok, err`); inspect `.qml` via `xml.etree.ElementTree.parse()`.
+   - Headless scripts: initialize `QgsApplication([], False)` and render XYZ tiles via an offscreen `QgsMapCanvas` — never call `waitForFinished()` on live XYZ layers (Qt deadlock).
+   - Temporary export layers: register unregistered (`proj.addMapLayer(tmp, False)`), `del tmp` before Windows unlink (releases GDAL locks), and restore `proj.setDirty(was_dirty)` without saving `.qgz`.
 
 ---
 
@@ -175,4 +180,4 @@ Because `QgsProject.instance()`, `QgsLayerTreeRegistryBridge`, and `iface.mapCan
 |:---|:---|
 | **`/qgis` + `/xboost`** | **Falsifiable Spatial & Cartographic Loop**: Formulate CRS/feature-count/symbology invariants first, run the Lean 1-Line QA Probe ([`references/workflow_modes_and_qa.md`](references/workflow_modes_and_qa.md)), and verify `len(proj.mapLayers())` before saving. |
 | **`/qgis` + `/xpublish`** | **Plugin Packaging Handoff**: Hand off custom PyQGIS plugins to `/xpublish` (`--platform qgis`, alias `/xpublish-qgis`) for Qt6/QGIS 4 lint auditing (`check_qt6.py`) and single-root `.zip` packaging (`package_qgis.py`). |
-| **`/qgis` + `/xultra` / `/swarm` / `run_workflow`** | **Anti-"Multiple-Mouses" QGIS Serialization Gate**: Never allow `N > 1` parallel workers to call `execute_code`, `add_*_layer`, `apply_style_qml`, or tree moves on the same `instance` simultaneously:<br>1. **Offline GeoPackage / `.qml` Sharding + Single-Writer Owner (Default)**: Parallel offline workers (`run_workflow` or `/swarm` `workspace:"share"`) build `.gpkg`/`.geojson` outputs (`geopandas`/`shapely`/`pyproj`/`gdal`) and `.qml` styles on disk (`Pointer-Not-Payload`); **one designated live-QGIS writer** attaches them sequentially while guarding `layerTreeRegistryBridge()`.<br>2. **Multi-Instance Window Isolation (`instance`)**: Bind each worker to its own dedicated `instance` ID from `list_qgis_instances` on distinct `.qgz` copies. |
+| **`/qgis` + `/xultra` / `/swarm` / `run_workflow`** | **Anti-"Multiple-Mouses" QGIS Serialization Gate**: Never allow `N > 1` parallel workers to call `execute_code`, `add_*_layer`, `apply_style_qml`, or tree moves on the same `instance` simultaneously:<br>1. **Offline GeoPackage / `.qml` Sharding + Single-Writer Owner (Default)**: Parallel offline workers (`run_workflow` or `/swarm` `workspace:"share"`) build `.gpkg`/`.geojson` outputs (`geopandas`/`shapely`/`pyproj`/`gdal`) and `.qml` styles on disk (`Pointer-Not-Payload`); **one designated live-QGIS writer** (never Coordinator inline in `/swarm`) attaches them sequentially while guarding `layerTreeRegistryBridge()`.<br>2. **Multi-Instance Window Isolation (`instance`)**: Bind each worker to its own dedicated `instance` ID from `list_qgis_instances` on distinct `.qgz` copies. |

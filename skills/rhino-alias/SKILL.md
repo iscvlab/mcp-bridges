@@ -8,7 +8,7 @@ description: >
 
 # Rhino Python Command Alias & Macro Builder (`/rhino-alias`)
 
-Build, validate, and register custom Rhino Python alias scripts (`rhinoscriptsyntax` / `RhinoCommon` / `scriptcontext`) with Dual-OS + OneDrive multi-device path parity.
+Build, validate, and register custom Rhino Python alias scripts (`rhinoscriptsyntax` / `RhinoCommon` / `scriptcontext`) with Dual-OS and cloud-synced multi-device path parity.
 
 ---
 
@@ -18,17 +18,18 @@ Build, validate, and register custom Rhino Python alias scripts (`rhinoscriptsyn
    - Confirm what the Rhino alias script should accomplish (selection filter, geometry transformation, layer operation, export macro, etc.) if not already specified.
    - Resolve the target alias directory dynamically:
      * **Workspace Repository (`alias/`)**: Save to `alias/<script_name>.py` if the active workspace contains an `alias/` folder.
-     * **Windows Global Alias Directory**: `%USERPROFILE%\Architecture\Rhino\Alias\<script_name>.py` (or user-configured Rhino scripts directory).
-     * **macOS Global Alias Directory**: `~/Architecture/Rhino/Alias/<script_name>.py`.
+     * **Windows Global Alias Directory** *(example default; adapt to your configured Rhino scripts folder)*: `%USERPROFILE%\Architecture\Rhino\Alias\<script_name>.py`.
+     * **macOS Global Alias Directory** *(example default)*: `~/Architecture/Rhino/Alias/<script_name>.py`.
 2. **Rhino Python Engineering Standards**:
+   - Place `#! python 3` on line 1 for Rhino 8/9 CPython 3 scripts (omit or use `#! python 2` only when targeting legacy IronPython 2.7).
    - Follow `alias/GUIDE.md` when present in the active workspace.
    - Wrap viewport modifications inside `rs.EnableRedraw(False)` ... `rs.EnableRedraw(True)` (using `try ... finally:`) so batch geometry operations never freeze the Rhino UI.
    - Always guard cancel/empty user selections (`if not obj_ids: return`) cleanly before mutating document state.
    - Use `scriptcontext.doc.Views.Redraw()` when mixing `RhinoCommon` (`Rhino.Geometry`) with `rhinoscriptsyntax`.
 3. **Dual-Copy Persistence**:
    - If the active workspace contains an `alias/` directory, save to `alias/<script_name>.py`.
-   - Also write or sync the script to the user's global alias path (`~/Architecture/Rhino/Alias/<script_name>.py`) so Rhino can invoke it across projects.
-4. **Output Copy-Pasteable Rhino Command Macro**:
+   - Also sync the script to your global Rhino scripts path (e.g., `~/Architecture/Rhino/Alias/<script_name>.py`) so Rhino can invoke it across projects.
+4. **Output Copy-Pasteable Rhino Command Macro** *(example default paths)*:
    - Present the exact macro string for `Rhino Options → Aliases`:
      * **Windows**: `! _-RunPythonScript "%USERPROFILE%\Architecture\Rhino\Alias\<script_name>.py"`
      * **macOS**: `! _-RunPythonScript "~/Architecture/Rhino/Alias/<script_name>.py"`

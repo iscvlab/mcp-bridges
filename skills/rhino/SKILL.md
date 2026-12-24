@@ -3,7 +3,7 @@ name: rhino
 description: >
   3D geometry modeling, layer & object management, RhinoCommon C#/Python automation, viewport rendering, and CAD/GIS bridge via Rhino MCP (/rhino).
   Use when inspecting, modeling, querying, or scripting Rhino 3D geometry or slots.
-  Do NOT use for Grasshopper canvas wiring or data tree surgery (/grasshopper) or 2D Adobe Illustrator plates (/illustrator).
+  Do NOT use for Grasshopper canvas wiring (/grasshopper), Lands Design BIM (/lands-design), VisualARQ BIM (/visualarq), or 2D Illustrator plates (/illustrator).
 ---
 
 # Rhino 3D Computational Design & Automation Workflow (`/rhino`)
@@ -37,7 +37,7 @@ Before executing any Rhino operation, verify the live connection and target slot
      - `spawn_slot(version="8"|"9"|"BETA"|"WIP")`: Launches a dedicated Rhino instance and returns its `slot` ID. Pass `slot="<id>"` on subsequent tool calls (`run_python`, `run_csharp`, `open_doc`, `save_doc`, etc.) to target that specific Rhino instance.
      - `close_slot(slot="<id>")`: Closes a router-spawned Rhino instance. *(Note: Never call `close_slot` on a user-started adopted animal-name slot, which returns `cannot_close_adopted`).*
    - **Document Lifecycle (`open_doc`, `save_doc`, `close_doc`, `ask_user`)**:
-     - `open_doc(path="<abs_path>", clearFirst=false, slot=...)`: Imports into the current document by default (`clearFirst=false`) or opens in-place (`clearFirst=true`).
+     - `open_doc(path="<abs_path>", clearFirst=false, slot=...)`: Imports into the current document by default (`clearFirst=false`) or opens in-place (`clearFirst=true`). Never call `RhinoDoc.Open()` inside `run_csharp`/`run_python` (replacing the active document drops the live MCP session). For Tibidabo BIM documents (`/visualarq`, `/lands-design`), **never** use `open_doc(clearFirst=true)` (corrupts Lands materials or permanently deadlocks Rhino 8 on shared VisualARQ × Lands files); save via `_-SaveAs _SaveSmall=_Yes _SaveTextures=_No _SavePlugInData=_Yes` and reopen via `__rhino_doc__.Modified = false;` + native `_-Open`.
      - `save_doc(path="<abs_path.3dm>", slot=...)`: Headlessly saves the document (`*path` is required and overwrites if existing).
      - `close_doc(path=null, slot=...)`: Starts a fresh empty document (optionally saving to `path` first).
      - `ask_user(questions=[...], slot=...)`: Displays a non-blocking prompt in Rhino's AI panel; when `status: "ok"`, **immediately end your turn** and wait for the user's reply.
@@ -71,6 +71,8 @@ Use this mode to discover and trigger standard Rhino commands:
    - Use `run_command(command="_-SelAll ...", slot=...)` with hyphen-prefixed command syntax for non-interactive execution (`_-Purge`, `_-Offset`, `_-BooleanUnion`, `_-Contour`), terminating arguments properly with `_Enter`.
 3. **Batch Processing**:
    - Combine selections and transformations using chained commands (e.g. `_-SelLayer "00_CONTEXT" _-Hide`).
+4. **Interactive Command-Bar Block Guard**:
+   - If `run_command`/`run_python`/`run_csharp` silently return `""` in milliseconds while `get_context`/`g1_*` still respond, an active interactive Rhino prompt is blocking `RhinoApp.RunScript` (on Windows, command bar `ctrl_id=102` resists background `WM_CHAR`); ask the user to press `Esc` once in Rhino before retrying.
 
 ---
 
@@ -84,6 +86,8 @@ Use this mode for high-performance geometric computation, custom algorithms, and
 2. **High-Performance C# Scripting (`run_csharp`)**:
    - `System`, `System.Linq`, and `System.Collections.Generic` are pre-imported automatically.
    - Use `run_csharp` with `Parallel.For` and primitive array structures (`double[]`, `Point3d[]`) for point cloud processing, distance matrices, and voxel/mesh calculations, then commit results to `__rhino_doc__` on the main thread.
+3. **Curve Orientation & Lossless Arcs**:
+   - Check `curve.ClosedCurveOrientation(Plane.WorldXY)` before extruding closed loops (flip or match height sign to prevent inverted `-Z` extrusions), and construct circular arcs via `ArcCurve.CreateFromArc` rather than faceted polylines.
 
 ---
 
@@ -101,6 +105,8 @@ Use this mode to maintain clean layer organization and render materials:
 3. **Safe Layer Purge Protocol**:
    - In Rhino, block definitions (`__rhino_doc__.InstanceDefinitions`) may contain entities referencing otherwise empty CAD layers (e.g. `A-WALL`, `C-TOPO`).
    - **Remap before Purge**: Re-assign internal block entity `LayerIndex` to `Layer 0` via `idef.ModifyGeometry(...)` before calling `__rhino_doc__.Layers.Delete(idx, True)`.
+4. **Layer Visibility & Isolation Discipline**:
+   - Set both `layer.IsVisible` and `layer.SetPersistentVisibility(state)` when toggling nested layers programmatically; if your workflow runs `_Isolate`, restore `_Unisolate` before saving (never run unconditional `_Show`, which exposes user-hidden layers).
 
 ---
 
@@ -108,7 +114,7 @@ Use this mode to maintain clean layer organization and render materials:
 Use this mode to capture visual verification images directly from the Rhino viewport:
 1. **Camera Positioning (`set_camera`, `zoom_to_layer`, `zoom_to_object`)**:
    - Frame specific layers or objects via `zoom_to_layer(layer="...", slot=...)` or `zoom_to_object(ids=[...], slot=...)`.
-   - Fine-tune camera placement via `set_camera(location={x,y,z}, target={x,y,z}, up={x,y,z}, projection="parallel"|"perspective", lensLength=..., boxMin={x,y,z}, boxMax={x,y,z}, slot=...)`.
+   - Fine-tune camera placement via `set_camera(location={x,y,z}, target={x,y,z}, up={x,y,z}, projection="parallel"|"perspective", lensLength=..., boxMin={x,y,z}, boxMax={x,y,z}, slot=...)`; persist named presets via `__rhino_doc__.NamedViews.Add(name, viewport_id)` (never copy raw `ViewInfo.Viewport` across documents).
 2. **Image Capture (`get_viewport_image`)**:
    - Call `get_viewport_image(view="top"|"bottom"|"left"|"right"|"front"|"back"|"perspective", displayMode="Wireframe"|"Shaded"|"Rendered"|"Ghosted"|"X-Ray"|"Technical"|"Artistic"|"Pen"|"Monochrome"|"Arctic"|"Raytraced", width=480..1280, height=270..720, boxMin={...}, boxMax={...}, cameraLocation={...}, target={...}, zoom=..., slot=...)`.
    - Always inspect the returned JSON metadata (`on-screen object count` and framed scene bounds) alongside the image to verify that target geometry is visible in frame.
@@ -119,6 +125,7 @@ Use this mode to capture visual verification images directly from the Rhino view
 Use this mode to align Rhino geometry with metric GIS layers:
 1. **Coordinate Alignment**:
    - Preserve real-world metric UTM coordinates (matching the active [`/qgis`](../qgis/SKILL.md) project CRS) or apply a locked document origin offset `(ΔX, ΔY)` when importing GeoJSON / DXF vectors.
+   - Reproject Web Mercator (`EPSG:3857`) assets into a true metric CRS before importing into Rhino, and apply a local-origin shift before exporting large coordinates to `float32` targets (`FileSkp`, WebGL, glTF) to prevent vertex jitter.
 2. **Attribute Baking**:
    - Store simulation metadata, spatial evaluation scores, and GIS feature attributes into `Rhino.DocObjects.ObjectAttributes.UserDictionary` / `UserString`.
 
@@ -130,13 +137,13 @@ When `/rhino` runs under `/xultra`, `/swarm`, or `run_workflow`, parallel worker
 
 1. **Pillar 1 — Multi-Slot Process Isolation (`spawn_slot` → `slot` → `close_slot`) for `K`-Vector Tournaments**:
    - When running an **Archetype 1 (`K`-Vector Tournament)** where competing builders test destructive booleans, heavy mesh operations, or full-model alternatives:
-     * Each parallel Builder calls `spawn_slot(version="8")` (or receives a pre-spawned `slot_k` ID from the coordinator) and passes `slot=slot_k` on **every** MCP tool call (`open_doc`, `run_python`, `run_csharp`, `save_doc`).
+     * Each parallel Builder calls `spawn_slot(version="8")` (or receives a pre-spawned `slot_k` ID from a dedicated slot-manager worker in `/swarm`) and passes `slot=slot_k` on **every** MCP tool call (`open_doc`, `run_python`, `run_csharp`, `save_doc`).
      * Each Builder saves its output via `save_doc(path="<candidate_vK>.3dm", slot=slot_k)` and closes its temporary instance via `close_slot(slot=slot_k)`.
 2. **Pillar 2 — Same-Slot Single-Writer Lock & Disjoint Sub-Layer Partitioning**:
    - When parallel workers operate against a **single shared Rhino document (`slot`)**, assign **one single-writer board owner** (in `/swarm`) or Wave 2 applier for all live MCP writes and viewport captures:
      * **Strictly Forbidden in Wave 1 Parallel Threads**: Never call `set_selection`, `get_selection`, `run_command`, `set_camera`, `zoom_to_layer`, `zoom_to_object`, or `get_viewport_image` concurrently.
      * **Headless Object-Table Writes Only**: Wave 1 workers author standalone Python/C# scripts (or execute `run_python`/`run_csharp` sequentially through the single owner) that query inputs by explicit layer/GUID (`__rhino_doc__.Objects.FindByLayer(...)`) and write outputs exclusively to **disjoint sub-layers** (`02_LANDSCAPE_DESIGN::Candidate_vA`, `::Candidate_vB`, or `<ParentLayer>::<Shard_ID>`) via `ObjectAttributes.LayerIndex` + `__rhino_doc__.Objects.Add*(geom, attr)`.
-     * **Serialized Wave 2 Blind Critic (`Maker ≠ Checker`)**: A single Critic (`@verifier` in `/swarm`) runs after Wave 1 finishes—calling `get_context` + `list_objects` to verify solid/manifold invariants (`brep.IsSolid`, zero `NaN`/`Inf` coordinates), isolating each candidate layer sequentially to capture `get_viewport_image(view="perspective", displayMode="Arctic", boxMin=..., boxMax=...)`, and promoting the winning geometry.
+     * **Serialized Wave 2 Blind Critic (`Maker ≠ Checker`)**: A single read-only Critic (`@verifier` in `/swarm`) runs after Wave 1 finishes—calling read-only `get_context` + `list_objects` to verify solid/manifold invariants (`brep.IsSolid`, zero `NaN`/`Inf` coordinates), inspecting candidate captures (`get_viewport_image(view="perspective", displayMode="Arctic", boxMin=..., boxMax=...)` taken sequentially by the single-writer owner), and reporting the winning candidate verdict; the **single-writer Rhino owner / author** (never `@verifier`) executes layer-isolation mutations and promotes the winning geometry.
 
 ---
 

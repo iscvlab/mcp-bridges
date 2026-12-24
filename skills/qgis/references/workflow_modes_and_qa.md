@@ -14,6 +14,7 @@ Detailed workflow recipes for Modes B, C, and G plus the Cartographic Verificati
    - Execute map algebra using `raster_calculator` (e.g., NDVI, NDBI, slope, hillshade, heat island LST calculations).
    - Extract zonal summaries (mean, min, max, stdDev) across polygons using `zonal_statistics`.
    - Sample point values across raster grids using `sample_raster_values`.
+   - **NoData Contour & Discrete Ramp Guardrails**: When generating raster contours via GDAL (`gdal.ContourGenerate`), pass `useNoData=1` (with the raster's explicit `nodata` value) so NoData boundaries never produce spurious edge rings. When building `DISCRETE` raster color ramps (`QgsColorRampShader.Discrete`) for open-ended upper classes, include a terminal top stop with `value="inf"` so values above the last finite break do not drop to transparent.
 3. **Attribute Calculations**:
    - Compute new fields or update existing columns using `field_calculator` or `add_field` / `evaluate_expression`.
 

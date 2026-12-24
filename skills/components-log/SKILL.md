@@ -28,4 +28,8 @@ Scan the workspace for the highest-versioned C# script components (`<Prefix>_<Na
 python "<SKILL_DIR>/scripts/batch_update.py" "<workspace_root>"
 ```
 
+## Concurrency & Atomic Registry Rule (`/xultra`, `/swarm`, `run_workflow`)
+
+Under parallel Wave 1 builds (e.g., [`/grasshopper`](../grasshopper/SKILL.md) offline `.cs` component sharding), Wave 1 workers author disjoint `.cs` files only—never call `update_log.py` concurrently across parallel workers. Assign **one designated single-writer owner** (never Coordinator inline in `/swarm`; serialized Wave 2 owner in `run_workflow`) to run `batch_update.py` once after landing; `update_log.py` commits `components_log.json` and `components_log.md` via atomic temp-file replacement (`os.replace`) so OneDrive-synced roots never see partial writes.
+
 If a command fails, report the stderr diagnostic and ask the user for guidance.

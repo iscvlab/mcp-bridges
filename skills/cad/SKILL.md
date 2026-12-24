@@ -36,7 +36,7 @@ This skill ships with a self-contained, zero-extra-dependency JSON-RPC 2.0 `stdi
 |:---|:---|:---|
 | `acad_status` | Headless + Live COM | Report `accoreconsole` binary path, running `acad` PIDs, `ezdxf` availability, and open live document counts. |
 | `acad_inspect_dwg` | `ezdxf` → `accoreconsole` | Read-only forensic inventory of layers, entity types, blocks, XRefs, and `(0,0)` origin `INSERT` outliers (auto-recovers malformed DXF `OBJECTS` tails). |
-| `acad_stage0_clean` | Headless `accoreconsole` | Non-destructive Stage-0 `.dwg` pre-clean (`(0,0)` outlier purge, `_AUDIT Y`, multi-pass `-PURGE ALL`/`REGAPPS`, selective 2D `OVERKILL`, 16-decimal R2018 `.dxf` export). Alias: `acad_bma_stage0_clean`. |
+| `acad_stage0_clean` | Headless `accoreconsole` | Non-destructive Stage-0 `.dwg` pre-clean (`(0,0)` outlier purge, `_AUDIT Y`, multi-pass `-PURGE ALL`/`REGAPPS`, selective 2D `OVERKILL`, 16-decimal R2018 `.dxf` export). |
 | `acad_run_script` | Headless `accoreconsole` | Execute AutoCAD commands / AutoLISP expressions on an isolated copy of a `.dwg`/`.dxf` and export `.dwg` and/or `.dxf`. |
 | `acad_live_open` | Live Windows COM | Open a `.dwg`/`.dxf` directly inside the running AutoCAD GUI (`Documents.Open`) and optionally switch to Model Space + `_ZOOM _E`. |
 | `acad_live_command` | Live Windows COM | Send **one atomic single-line space-delimited command** (or `_.SCRIPT <posix_path>`) to the active live AutoCAD document. |
@@ -86,13 +86,14 @@ This skill ships with a self-contained, zero-extra-dependency JSON-RPC 2.0 `stdi
 2. **Non-Intrusive `/xmouse` Recovery & Visual Verification (`0.0 px` Cursor Hijack)**:
    - If `acad_status` shows `active_document: null` while `acad.exe` is running, inspect the floating command bar HWND via `xmouse_som_capture` to read the pending prompt, then satisfy or cancel it by targeting the **MDI viewport canvas child HWND** with `xmouse_ghost_click` + `xmouse_ghost_type(..., text="0\r", use_uia=false)` (WPF `HwndWrapper` command bars ignore background `WM_CHAR`, whereas the MDI viewport routes input directly to AutoCAD's command line).
    - Visually verify compiled slots and overlap fixes off-screen via `_ZOOM _W` + `xmouse_som_capture(hwnd=<acad_hwnd>, draw_controls=false, grid_cols=1, grid_rows=1)`, then restore `_ZOOM _E` and `_.QSAVE`.
+3. **Read-Only ASCII Staging for `acad_live_open`**: Because `acad_live_open` opens drawings read-write (`Documents.Open`) and Windows COM can mangle non-ASCII paths, stage a read-only ASCII copy (`attrib +R` on Windows) before opening raw source or non-ASCII `.dwg` files in live AutoCAD.
 
 ---
 
 ## 2. Anti-"Multiple-Mouses" Live AutoCAD Serialization Gate (`/xultra`, `/swarm` & `run_workflow`)
 
 1. **Wave 1 (Parallel Headless Safe — `run_workflow` / `/swarm` Offline Workers)**: Multiple workers may run read-only `ezdxf` scripts, build disjoint child `slot_XX.dxf` files, and invoke `acad_inspect_dwg` / `acad_run_script` / `acad_stage0_clean` concurrently because each `accoreconsole` call executes in its own isolated `tempfile.mkdtemp(prefix="acad_mcp_")` directory.
-2. **Wave 2 (Single-Writer Live COM Gate — `/swarm` Board Ownership)**: Live AutoCAD GUI COM (`acad_live_open`, `acad_live_command`, `acad_live_save_dxf`) shares one active document and command line. **Strictly forbid concurrent `/xultra`, `/swarm`, or `run_workflow` workers from calling `acad_live_*` simultaneously** — assign **one designated live-CAD writer** (or coordinator) to serialize all live XRef unload/reload, `_ZOOM`, `/xmouse` captures, and `_.QSAVE` steps after Wave 1 headless dry-runs pass `100%`.
+2. **Wave 2 (Single-Writer Live COM Gate — `/swarm` Board Ownership)**: Live AutoCAD GUI COM (`acad_live_open`, `acad_live_command`, `acad_live_save_dxf`) shares one active document and command line. **Strictly forbid concurrent `/xultra`, `/swarm`, or `run_workflow` workers from calling `acad_live_*` simultaneously** — assign **one designated live-CAD single-writer worker** in `/swarm` (never Coordinator inline; serialized Wave 2 applier in `run_workflow` / `invoke_subagent`) to serialize all live XRef unload/reload, `_ZOOM`, `/xmouse` captures, and `_.QSAVE` steps after Wave 1 headless dry-runs pass `100%`.
 
 ---
 

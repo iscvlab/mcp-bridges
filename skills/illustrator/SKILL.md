@@ -57,7 +57,7 @@ Maintain clean, deterministic layer hierarchies following the Swiss-Architectura
 ```text
 📁 00_FRAME_TITLE        (#0f172a Ink Black) — Border frames, Swiss title blocks, project info, page tags
 📁 01_DIAGRAMS_VECTOR    (#1d4ed8 Royal Blue) — Analytical diagrams, flow arrows, isochrones, network graphs
-📁 02_TYPOGRAPHY_LABELS  (#0f172a Slate Dark) — Space Grotesk titles, Plus Jakarta Sans body, JetBrains Mono tags
+📁 02_TYPOGRAPHY_LABELS  (#0f172a Slate Dark) — Display titles, sans-serif body, monospace tags (default fallback unless overridden)
 📁 03_DESIGN_INTERVENTION(#059669 Deep Pine) — Master plan proposals, park parcels, berms, terraces
 📁 04_BASE_MAP_GIS       (#64748b Slate Gray) — Ingested QGIS vectors (roads, waterways, site fence, contours)
 📁 05_RASTERS_ORTHOS     (#475569 Muted Dark) — Satellite basemaps, 3D Rhino perspective renders, heatmaps
@@ -99,11 +99,11 @@ If the active workspace defines a UI/Graphic Theme Protocol (e.g., `docs/UI_THEM
 ---
 
 ### Mode E: Typographic Hierarchy & Text Styling
-* **Font Family Stack**:
+* **Font Family Stack** *(default fallback unless overridden by the active workspace's theme protocol)*:
   * **Headers / Titles**: `Space Grotesk` (Bold / Semi-Bold, All-Caps or Title Case)
   * **Body Copy / Descriptions**: `Plus Jakarta Sans` / `Inter` (Regular / Medium, 1.4× line spacing)
   * **Metrics / Code / Scientific Pins**: `JetBrains Mono` (Bold / Monospace, uppercase badges)
-  * **Thai Typography**: `Prompt` / `Sarabun` (Clean modern sans-serif Thai)
+  * **Multilingual / Thai Fallback**: Clean modern sans-serif matching the active workspace theme (e.g., `IBM Plex Sans Thai`, `Noto Sans`, `Prompt`, or `Sarabun`)
 * **Text Frame Operations**:
   * Create point text or bounded paragraph text boxes (`create_text_frame`, `apply_text_style`).
   * Check typographic consistency, missing fonts, or text overflows (`check_text_consistency`, `list_fonts`).
@@ -156,6 +156,11 @@ After performing Illustrator operations:
 6. **Non-Destructive Sublayering**: Always place newly generated diagram annotations on dedicated sublayers rather than overwriting base GIS/CAD linework.
 7. **PDF Compatibility**: Ensure **`Create PDF Compatible File`** is enabled when saving `.ai` documents.
 8. **Scale & Units**: Always verify document units (`Points`, `Millimeters`, or `Inches`) before issuing dimension-based commands.
+9. **ExtendScript (`.jsx`) & Windows COM Guardrails** *(when automating Illustrator via ExtendScript or Windows COM)*:
+   * **Artboard-Relative Coordinates**: Anchor positions to `var ab = doc.artboards[idx].artboardRect;` (`[left, top, right, bottom]`, Y-up) with `x = ab[0] + dx`, `y = ab[1] - dyDown` — never assume origin `(0, 0)` or hardcode `artboards[0]`.
+   * **Alert Suppression (`try / finally`)**: Bracket batch `.jsx` scripts with `app.userInteractionLevel = UserInteractionLevel.DONTDISPLAYALERTS;` and restore the previous level in `finally` so missing-font or profile popups never hang execution.
+   * **Placed-Image Path Resolution**: Read linked raster paths defensively (`item.file.fullName` with `item.file.fsName` fallback) across OS path encodings.
+   * **Windows COM / `#32768` Menu Fallback**: When Windows COM returns `0x800401E3` or native `#32768` menus expose empty UIA trees, trigger scripts directly via **`Ctrl+F12`** (`Other Script...`, via `/cua-driver` foreground hotkey).
 
 ---
 
@@ -167,4 +172,4 @@ Because Adobe Illustrator's **COM / AppleEvents / ExtendScript engine** is stric
 |:---|:---|
 | **`/illustrator` + `/xboost`** | **Falsifiable Vector & Z-Order Loop**: Audit object/text-frame counts (`find_objects`, `list_text_frames`) before and after edits, enforce ascending UUID z-order in `group_objects`, and verify via `preflight_check`. |
 | **`/illustrator` + `/xsync`** | **Slide & Plate Caption Parity**: When presentation metrics or project nomenclature change, chain `/xsync` to inspect `list_text_frames` across all artboards and synchronize stale labels. |
-| **`/illustrator` + `/xultra` / `/swarm` / `run_workflow`** | **Anti-"Multiple-Mouses" COM/ExtendScript Serialization Gate**: Never allow `N > 1` parallel workers to issue live Illustrator MCP tool calls concurrently. Shard by **Artboard Index / Slide Group** (`Slide 01`..`Slide N`) where parallel offline workers (`run_workflow` or `/swarm` `workspace:"share"`) compute SVG/ExtendScript payloads or coordinate specs on disk (`Pointer-Not-Payload`), and **one designated single-writer board owner** (or coordinator) executes live MCP mutations sequentially per artboard while enforcing the Pre/Post Item Count Invariant (§4.4). |
+| **`/illustrator` + `/xultra` / `/swarm` / `run_workflow`** | **Anti-"Multiple-Mouses" COM/ExtendScript Serialization Gate**: Never allow `N > 1` parallel workers to issue live Illustrator MCP tool calls concurrently. Shard by **Artboard Index / Slide Group** (`Slide 01`..`Slide N`) where parallel offline workers (`run_workflow` or `/swarm` `workspace:"share"`) compute SVG/ExtendScript payloads or coordinate specs on disk (`Pointer-Not-Payload`), and **one designated single-writer worker** in `/swarm` (never Coordinator inline; serialized Wave 2 applier in `run_workflow` / `invoke_subagent`) executes live MCP mutations sequentially per artboard while enforcing the Pre/Post Item Count Invariant (§4.4). |

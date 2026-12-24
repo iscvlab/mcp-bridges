@@ -56,7 +56,7 @@ function Resolve-PhysicalPath([string]$PathToResolve) {
 }
 
 function Install-Skills([string]$TargetDir, [string]$PlatformName) {
-    if (-not (Test-Path $TargetDir)) {
+    if (-not (Test-Path -LiteralPath $TargetDir)) {
         New-Item -ItemType Directory -Path $TargetDir -Force | Out-Null
     }
     $physTarget = Resolve-PhysicalPath $TargetDir
@@ -73,34 +73,42 @@ function Install-Skills([string]$TargetDir, [string]$PlatformName) {
 
     Write-Host "`nInstalling into $PlatformName ($TargetDir)..." -ForegroundColor Yellow
 
-    Get-ChildItem -Directory $SkillsSrc | ForEach-Object {
+    $dormantRoot = Join-Path (Split-Path -Parent $physTarget) "skills_dormant"
+    Get-ChildItem -LiteralPath $SkillsSrc -Directory | ForEach-Object {
         $skillName = $_.Name
         $dest = Join-Path $TargetDir $skillName
+        $dormantDir = Join-Path $dormantRoot $skillName
 
-        if ((Test-Path $dest) -and ((Resolve-PhysicalPath $_.FullName) -eq (Resolve-PhysicalPath $dest))) {
+        if (-not (Test-Path -LiteralPath $dest) -and (Test-Path -LiteralPath $dormantDir)) {
+            Write-Host "  [OK] Skipped /$skillName (intentionally dormant in skills_dormant/)" -ForegroundColor DarkGray
+            return
+        }
+
+        if ((Test-Path -LiteralPath $dest) -and ((Resolve-PhysicalPath $_.FullName) -eq (Resolve-PhysicalPath $dest))) {
             Write-Host "  [OK] Skipped /$skillName (source == destination)" -ForegroundColor DarkGray
             return
         }
 
-        if (Test-Path $dest) {
-            Remove-Item $dest -Recurse -Force -ErrorAction SilentlyContinue
-            if (Test-Path $dest) {
-                cmd /c "rmdir /s /q `"$dest`"" 2>$null
+        if (Test-Path -LiteralPath $dest) {
+            $destItem = Get-Item -LiteralPath $dest -Force
+            if ($destItem.Attributes -band [System.IO.FileAttributes]::ReparsePoint) {
+                cmd /c "rmdir `"$dest`"" 2>$null
+            } else {
+                Remove-Item -LiteralPath $dest -Recurse -Force
+            }
+            if (Test-Path -LiteralPath $dest) {
+                throw "Failed to remove existing destination '$dest' before installing /$skillName."
             }
         }
 
         # Copy as real directory to prevent nested junction recursion limits
-        if (Test-Path $dest) {
-            Copy-Item (Join-Path $_.FullName "*") $dest -Recurse -Force
-        } else {
-            Copy-Item $_.FullName $dest -Recurse -Force
-        }
+        Copy-Item -LiteralPath $_.FullName -Destination $dest -Recurse -Force
         Write-Host "  [OK] Installed /$skillName" -ForegroundColor Green
     }
 }
 
 $customTarget = if (-not [string]::IsNullOrEmpty($Target)) { $Target } elseif ($env:AGENT_SKILLS_DIR) { $env:AGENT_SKILLS_DIR } else { "" }
-$noHostFlag = -not $Antigravity.IsPresent -and -not $Claude.IsPresent -and -not $Grok.IsPresent -and -not $Agents.IsPresent -and -not $Codex.IsPresent -and [string]::IsNullOrEmpty($Workspace) -and [string]::IsNullOrEmpty($customTarget)
+$noHostFlag = -not $All.IsPresent -and -not $Antigravity.IsPresent -and -not $Claude.IsPresent -and -not $Grok.IsPresent -and -not $Agents.IsPresent -and -not $Codex.IsPresent -and [string]::IsNullOrEmpty($Workspace) -and [string]::IsNullOrEmpty($customTarget)
 
 if (-not [string]::IsNullOrEmpty($customTarget)) {
     Install-Skills $customTarget "Custom Agent Target ($customTarget)"
@@ -108,38 +116,41 @@ if (-not [string]::IsNullOrEmpty($customTarget)) {
 
 # 1. Google Antigravity
 $geminiDir = Join-Path $env:USERPROFILE ".gemini\config\skills"
-if ($Antigravity.IsPresent -or $All.IsPresent -or ($noHostFlag -and (Test-Path (Join-Path $env:USERPROFILE ".gemini")))) {
+if ($Antigravity.IsPresent -or $All.IsPresent -or ($noHostFlag -and (Test-Path -LiteralPath (Join-Path $env:USERPROFILE ".gemini")))) {
     Install-Skills $geminiDir "Gemini / Antigravity"
 }
 
 # 2. Claude Code
 $claudeDir = Join-Path $env:USERPROFILE ".claude\skills"
-if ($Claude.IsPresent -or $All.IsPresent -or ($noHostFlag -and (Test-Path (Join-Path $env:USERPROFILE ".claude")))) {
+if ($Claude.IsPresent -or $All.IsPresent -or ($noHostFlag -and (Test-Path -LiteralPath (Join-Path $env:USERPROFILE ".claude")))) {
     Install-Skills $claudeDir "Claude Code"
 }
 
 # 3. Grok
 $grokHome = if ($env:GROK_HOME) { $env:GROK_HOME } else { Join-Path $env:USERPROFILE ".grok" }
 $grokDir = Join-Path $grokHome "skills"
-if ($Grok.IsPresent -or $All.IsPresent -or ($noHostFlag -and (Test-Path $grokHome))) {
+if ($Grok.IsPresent -or $All.IsPresent -or ($noHostFlag -and (Test-Path -LiteralPath $grokHome))) {
     Install-Skills $grokDir "Grok"
 }
 
-# 4. Universal ~/.agents/skills & ~/.codex/skills (Cursor / Codex / Windsurf / Local LLM Agents)
+# 4. Universal ~/.agents/skills & ~/.codex/skills (avoid duplicating ~/.agents/skills into ~/.codex/skills)
 $agentsDir = Join-Path $env:USERPROFILE ".agents\skills"
-if ($Agents.IsPresent -or $All.IsPresent -or ($noHostFlag -and (Test-Path (Join-Path $env:USERPROFILE ".agents")))) {
+if ($Agents.IsPresent -or $All.IsPresent -or ($noHostFlag -and (Test-Path -LiteralPath (Join-Path $env:USERPROFILE ".agents")))) {
     Install-Skills $agentsDir "Universal .agents (Cursor / Codex / Windsurf / Local LLM Agents)"
 }
 $codexDir = Join-Path $env:USERPROFILE ".codex\skills"
-if ($Codex.IsPresent -or $All.IsPresent -or ($noHostFlag -and (Test-Path (Join-Path $env:USERPROFILE ".codex")))) {
+$hasAgents = (Test-Path -LiteralPath (Join-Path $env:USERPROFILE ".agents")) -or $Agents.IsPresent -or $All.IsPresent
+if ($Codex.IsPresent -or (-not $hasAgents -and $noHostFlag -and (Test-Path -LiteralPath (Join-Path $env:USERPROFILE ".codex")))) {
     Install-Skills $codexDir "Codex (.codex)"
 }
 
+# 5. Auto-discover ~/.*/skills and ~/.*/config/skills (skip .codex unless explicit)
 if ($All.IsPresent -or $noHostFlag) {
-    Get-ChildItem -Directory -Force $env:USERPROFILE -ErrorAction SilentlyContinue | Where-Object { $_.Name.StartsWith(".") } | ForEach-Object {
+    Get-ChildItem -LiteralPath $env:USERPROFILE -Directory -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name.StartsWith(".") } | ForEach-Object {
+        if ($_.Name -eq ".codex" -and -not $Codex.IsPresent) { return }
         foreach ($sub in @("skills", "config\skills")) {
             $cand = Join-Path $_.FullName $sub
-            if (Test-Path $cand) {
+            if (Test-Path -LiteralPath $cand) {
                 $physCand = Resolve-PhysicalPath $cand
                 if (-not $installedPhysicalDirs.ContainsKey($physCand)) {
                     Install-Skills $cand "Auto-Discovered Agent ($($_.Name)/$($sub.Replace('\', '/')))"
@@ -149,16 +160,16 @@ if ($All.IsPresent -or $noHostFlag) {
     }
 }
 
-# 5. Workspace
-if (-not [string]::IsNullOrEmpty($Workspace) -and (Test-Path $Workspace)) {
+# 6. Workspace
+if (-not [string]::IsNullOrEmpty($Workspace) -and (Test-Path -LiteralPath $Workspace)) {
     $wsTarget = Join-Path $Workspace ".agents\skills"
     Install-Skills $wsTarget "Workspace .agents ($Workspace)"
     $wsClaude = Join-Path $Workspace ".claude\skills"
-    if (Test-Path (Join-Path $Workspace ".claude") -or $Claude.IsPresent -or $All.IsPresent) {
+    if ((Test-Path -LiteralPath (Join-Path $Workspace ".claude")) -or $Claude.IsPresent -or $All.IsPresent) {
         Install-Skills $wsClaude "Workspace .claude ($Workspace)"
     }
     $wsGrok = Join-Path $Workspace ".grok\skills"
-    if (Test-Path (Join-Path $Workspace ".grok") -or $Grok.IsPresent) {
+    if ((Test-Path -LiteralPath (Join-Path $Workspace ".grok")) -or $Grok.IsPresent) {
         Install-Skills $wsGrok "Workspace .grok ($Workspace)"
     }
 }
